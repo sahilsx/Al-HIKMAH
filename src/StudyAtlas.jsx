@@ -1,0 +1,68 @@
+import React, {useEffect,useRef,useState} from 'react';
+import {ArrowDown, BookOpen, ChevronLeft, ChevronRight, Menu, X} from 'lucide-react';
+import {days} from './academy';
+
+const lenses=[
+ {key:'classes',label:'Programs',description:'Qur’an recitation, Arabic and Islamic studies.',action:'Explore programs'},
+ {key:'scholars',label:'Faculty',description:'The scholars behind the weekly teaching circles.',action:'Meet the scholars'},
+ {key:'books',label:'Library',description:'The texts in the academy’s reading collection.',action:'Browse the library'}
+];
+const unit={overview:'students enrolled',classes:'weekly classes',students:'students enrolled',scholars:'teaching scholars',books:'catalogue entries',fees:'fee entries',notices:'published notices',tasks:'assigned tasks',attendance:'students on the register'};
+function quantity(db,id){
+ if(!db)return null;
+ if(id==='scholars')return new Set(db.classes.map(c=>c.teacher)).size;
+ return (['overview','attendance'].includes(id)?db.students:db[id]).length;
+}
+function Mark(){return <span className="atlas-mark" aria-hidden="true"><BookOpen size={20} strokeWidth={1.5}/></span>}
+
+export function AtlasNavigation({nav,page,db}){
+ const dialog=useRef(null);
+ const [preview,setPreview]=useState(page);
+ const current=nav.find(([id])=>id===preview);
+ const amount=quantity(db,preview);
+ return <><a className="skip-link" href="#main-content" onClick={e=>{e.preventDefault();document.getElementById('main-content')?.focus()}}>Skip to content</a>
+ <div className="atlas-bar"><a href="#overview" className="atlas-brand"><Mark/>Al-Hikmah <em>Darasgah</em></a>
+ <div className="atlas-shortcuts">{lenses.map(l=><a href={'#'+l.key} key={l.key} aria-current={l.key===page?'page':undefined}>{l.label}</a>)}</div>
+ <button className="index-toggle" onClick={()=>{setPreview(page);dialog.current.showModal()}}><Menu size={17}/> Menu</button></div>
+ <nav className="phone-nav" aria-label="Workspace shortcuts">{nav.filter(([id])=>['overview','students','attendance','fees'].includes(id)).map(([id,label,Icon])=><a key={id} href={'#'+id} aria-current={page===id?'page':undefined}><Icon size={18}/>{label}</a>)}</nav>
+ <dialog className="site-index atlas-index" ref={dialog} aria-labelledby="atlas-index-heading">
+ <div className="index-heading"><h2 id="atlas-index-heading">Academy index</h2><button aria-label="Close menu" onClick={()=>dialog.current.close()}><X/></button></div>
+ <div className="index-layout"><div className="index-proof" aria-hidden="true"><Mark/><div key={preview}><strong>{amount??'—'}</strong><span>{unit[preview]}</span></div><p>{current?.[1]}</p></div>
+ <nav aria-label="Academy pages">{nav.map(([id,label])=><a href={'#'+id} key={id} onFocus={()=>setPreview(id)} onMouseEnter={()=>setPreview(id)} onClick={()=>dialog.current.close()} aria-current={id===page?'page':undefined}>{label}</a>)}</nav></div></dialog></>;
+}
+
+export function Viewfinder({db}){
+ const ref=useRef(null),touch=useRef(null);
+ const [index,setIndex]=useState(0);
+ const lens=lenses[index],count=quantity(db,lens.key);
+ const turn=delta=>setIndex(i=>(i+delta+lenses.length)%lenses.length);
+ useEffect(()=>{
+   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+   let frame=0;
+   const update=()=>{frame=0;const el=ref.current;if(el)el.style.setProperty('--scrub',motion.matches?0:Math.min(window.scrollY/el.offsetHeight,1));};
+   const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+   update();window.addEventListener('scroll',schedule,{passive:true});motion.addEventListener('change',schedule);
+   return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);motion.removeEventListener('change',schedule)};
+ },[]);
+ function swipe(e){if(!touch.current)return;const point=e.changedTouches[0],dx=point.clientX-touch.current.x,dy=point.clientY-touch.current.y;touch.current=null;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.5)turn(dx<0?1:-1)}
+ return <section ref={ref} className={'viewfinder lens-'+index} aria-label="Al-Hikmah Darasgah">
+ <div className="view-title"><p lang="ar" dir="rtl">الحكمة</p><h1><span>Darasgah</span></h1></div>
+ <div className="aperture" onTouchStart={e=>{touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}} onTouchEnd={swipe} onTouchCancel={()=>touch.current=null}>
+ <img alt="Timber colonnade inside Jamia Masjid, Srinagar" src="/photography/jamia-pillars.webp" srcSet="/photography/jamia-pillars-small.webp 540w, /photography/jamia-pillars.webp 900w" sizes="(max-width:640px) 100vw, 75vw" fetchpriority="high"/>
+ <div className="aperture-slats" aria-hidden="true"><i/><i/></div>
+ <div className="aperture-controls"><button aria-label="Previous study area" onClick={()=>turn(-1)}><ChevronLeft/></button><button aria-label="Next study area" onClick={()=>turn(1)}><ChevronRight/></button></div>
+ </div>
+ <div className="lens-notes"><div className="lens-switch" aria-label="Study area">{lenses.map((l,i)=><button key={l.key} onClick={()=>setIndex(i)} aria-pressed={index===i}>{l.label}</button>)}</div>
+ <div className="lens-copy" key={index}><p>{lens.description}</p>{count!==null&&<small>{count} {unit[lens.key]}</small>}<a href={'#'+lens.key}>{lens.action}</a></div></div>
+ <div className="view-foot"><button onClick={()=>{const next=document.getElementById('academy-day');next?.focus({preventScroll:true});next?.scrollIntoView()}}><ArrowDown size={16}/> Academy overview</button><span>Jamia Masjid, Srinagar</span></div>
+ </section>;
+}
+
+export function WeekInstrument({db,onEdit}){
+ const [index,setIndex]=useState((new Date().getDay()+6)%7);
+ const rows=db.classes.filter(r=>r.day===days[index]).sort((a,b)=>a.time.localeCompare(b.time));
+ return <section className="week-instrument"><div className="dial-face"><div className="dial-ring" aria-hidden="true" style={{'--angle':index*360/7+'deg'}}/>
+ <div className="dial-center"><strong>{String(rows.length).padStart(2,'0')}</strong><span>{rows.length===1?'class':'classes'}</span></div>
+ {days.map((day,i)=><button key={day} title={day} aria-pressed={i===index} style={{'--x':50+39*Math.sin(i*2*Math.PI/7)+'%','--y':50-39*Math.cos(i*2*Math.PI/7)+'%'}} onClick={()=>setIndex(i)}>{day.slice(0,3)}<span className="sr-only">{day.slice(3)}</span></button>)}</div>
+ <div className="day-sheet"><p>Weekly timetable</p><h2>{days[index]}</h2><div key={index}>{rows.map(r=><button className="dial-lesson" key={r.id} onClick={()=>onEdit('classes',r)}><time>{r.time}</time><span><strong>{r.title}</strong><small>{r.teacher} · {r.room}</small></span></button>)}{!rows.length&&<p className="empty">No classes scheduled.</p>}</div></div></section>;
+}

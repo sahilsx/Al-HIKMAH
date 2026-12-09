@@ -1,0 +1,140 @@
+:root {
+  --pine: #193b31;
+  --linen: #f8f6f0;
+  --hairline: #dcd8ca;
+  --gutter: clamp(18px, 5vw, 86px);
+}
+body { background: var(--linen); }
+.atlas-bar { background: #132e26; border-color: #365347; }
+.atlas-bar .atlas-mark, .index-proof .atlas-mark {
+  display: grid; place-items: center; color: #e9cf94;
+  width: 32px; height: 32px; border: 1px solid #8f916b; border-radius: 50%; transform: none;
+}
+.atlas-brand { white-space: nowrap; }
+.atlas-brand em { color: #e3d0a5; }
+.index-toggle { min-height: 44px; border-radius: 5px; }
+.phone-nav, .mobile-due-label { display: none; }
+.content { max-width: 1480px; padding-top: clamp(26px, 4vw, 60px); }
+.section-intro { border-color: var(--hairline); margin-bottom: 24px; }
+.section-kicker { display: block; color: #70623e; font: .72rem/1.4 var(--mono); letter-spacing: .11em; }
+.section-intro h1, .section-intro h2 { font-size: clamp(2.65rem, 6vw, 5.5rem); }
+.page-overview .section-kicker { color: #decda8; }
+.primary, .primary:hover:not(:disabled) { min-height: 44px; background: var(--pine); border-color: var(--pine); border-radius: 5px; }
+.account-summary {
+  display: grid; grid-template-columns: 1.55fr 1fr 1fr; gap: 0; border: 1px solid var(--hairline);
+  border-radius: 12px; background: #fffdf8; margin-bottom: 32px;
+}
+.account-summary > div, .account-summary > div:first-child {
+  padding: clamp(18px, 2.3vw, 36px); min-width: 0; align-content: center;
+}
+.account-summary .fee-balance {
+  display: flex; gap: clamp(12px, 1.8vw, 28px); align-items: center;
+  background: var(--pine); color: #fff9e9;
+}
+.account-summary .fee-balance > div:last-child { min-width: 0; }
+.account-summary strong { font: 500 clamp(1.65rem, 3.1vw, 3.2rem)/1.1 var(--serif); letter-spacing: -.04em; overflow-wrap: anywhere; }
+.account-summary strong > span { color: inherit; }
+.account-summary .fee-balance strong { color: #fff9e9; }
+.fee-balance > div > span, .fee-balance small { color: #e2d9bd; }
+.account-summary .collection-ring {
+  display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%;
+  width: clamp(54px, 6vw, 88px); aspect-ratio: 1;
+  background: conic-gradient(#e6c786 var(--collected), #426453 0);
+}
+.collection-ring b { display: flex; align-items: center; justify-content: center; background: var(--pine); border-radius: 50%; width: 87%; height: 87%; font: 500 1.5rem var(--serif); }
+.collection-ring em { font-size: .6em; }
+.fee-collected > span::before, .fee-outstanding > span::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; background: #41765a; }
+.fee-outstanding > span::before { background: #ab7930; }
+.register-search { border-radius: 6px; min-height: 44px; }
+.tabs { gap: 4px; }
+.tabs button { border-radius: 6px; min-height: 44px; }
+.tabs button[aria-pressed=true] { background: #e1e9de; color: #244b3a; border-color: #bacab7; }
+.edit, .icon { min-width: 44px; min-height: 44px; }
+.page-fees .tablewrap { background: #fffdf8; border: 1px solid var(--hairline); border-radius: 10px; }
+.page-fees .tablewrap th { background: #eeece3; }
+.status { border-radius: 20px; padding: 4px 10px; }
+.phone-nav, .atlas-shortcuts, .index-toggle { flex-shrink: 0; }
+
+@media (max-width: 760px) {
+  .atlas-bar { gap: 8px; padding-inline: var(--gutter); }
+  .atlas-brand { font-size: clamp(1.15rem,5.1vw,1.45rem); gap: 4px; }
+  .atlas-bar .atlas-mark { width: 27px; height: 27px; margin-right: 2px; }
+  .atlas-shortcuts { display: none; }
+  .index-toggle { margin-left: auto; }
+  .phone-nav {
+    display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); position: relative;
+    background: #fffdf8; border-bottom: 1px solid var(--hairline);
+    padding: 4px 8px; overflow: visible;
+  }
+  .phone-nav a { display: grid; place-content: center; justify-items: center; gap: 4px; min-height: 50px; margin: 0; padding: 4px; color: #47564b; font: 700 .74rem var(--sans); }
+  .phone-nav a[aria-current] svg { color: currentColor; }
+  .phone-nav a[aria-current]::before { content: none; }
+  .phone-nav a:hover { background: #edf0e8; }
+  .phone-nav a[aria-current] { background: #e6eee3; color: #1a4937; border-radius: 7px; }
+  .atlas-index { width: min(420px,100%); }
+  .index-layout { display: block; }
+  .index-proof { display: none; }
+  .atlas-index nav a { min-height: 44px; }
+  .content { padding: 26px var(--gutter) 38px; }
+  .section-intro { gap: 14px; align-items: end; padding-bottom: 18px; margin-bottom: 18px; flex-wrap: wrap; }
+  .section-intro h1, .section-intro h2 { margin: 4px 0; font-size: clamp(2.45rem,9vw,3.8rem); }
+  .section-intro p { margin: 4px 0 0; font-size: .94rem; }
+  .account-summary { grid-template-columns: repeat(2,minmax(0,1fr)); margin-bottom: 20px; }
+  .account-summary .fee-balance { grid-column: 1 / -1; gap: 16px; }
+  .account-summary > div, .account-summary > div:first-child, .account-summary > div:nth-child(3) { padding: 15px 16px; }
+  .account-summary .fee-collected, .account-summary .fee-outstanding { align-content: start; }
+  .account-summary .fee-collected { border-left: 0; }
+  .account-summary .fee-outstanding { border-top: 0; border-left: 1px solid var(--hairline); }
+  .account-summary strong { font-size: 1.85rem; }
+  .account-summary small { font-size: .82rem; }
+  .account-summary .collection-ring { width: 60px; }
+  .register-tools { flex-direction: column; align-items: stretch; gap: 10px; margin-bottom: 14px; }
+  .register-search input { width: 100%; min-height: 44px; }
+  .register-search { order: -1; }
+  .tabs { gap: 2px; }
+  .tabs button { padding-inline: 9px; }
+  .page-fees .tablewrap { border: 0; border-radius: 0; background: none; overflow: visible; }
+  .page-fees table, .page-fees tbody { width: 100%; display: block; }
+  .page-fees thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .page-fees tbody tr {
+    display: grid; grid-template-columns: minmax(0,1fr) auto;
+    grid-template-areas: 'student amount' 'title status' 'date edit';
+    align-items: start; column-gap: 10px; row-gap: 6px;
+    padding: 15px 15px 10px; margin-bottom: 9px; border: 1px solid var(--hairline); border-radius: 8px; background: #fffdf8;
+  }
+  .page-fees .tablewrap td { min-width: 0; width: auto; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .page-fees .field-studentId { grid-area: student; }
+  .page-fees .student-name { font-weight: 700; }
+  .page-fees .field-amount { grid-area: amount; font-size: 1.1rem; max-width: 9ch; justify-self: end; color: var(--pine); }
+  .page-fees .field-title { grid-area: title; }
+  .page-fees .field-date { grid-area: date; align-self: center; font-size: .83rem; color: var(--muted); }
+  .page-fees .field-status { grid-area: status; text-align: right; }
+  .page-fees td:last-child { grid-area: edit; }
+  .mobile-due-label { display: inline; }
+  .viewfinder { min-height: auto; grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto auto; }
+  .view-title { flex-direction: row; }
+  .view-title h1 { font-size: clamp(4rem,17vw,6.5rem); }
+  .aperture { height: clamp(175px,46vw,320px); min-height: 0; clip-path: none; border-radius: 7px; }
+  .aperture-slats { display: none; }
+  .aperture-controls { right: 10px; bottom: 10px; }
+  .lens-notes { border: 0; display: block; padding: 5px 0; }
+  .lens-switch { flex-direction: row; gap: 16px; }
+  .lens-switch button { min-height: 44px; }
+  .lens-copy p { margin-top: 8px; font-size: 1.65rem; max-width: 27ch; letter-spacing: -.025em; }
+  .view-foot { border-top: 1px solid var(--hairline); }
+  .view-foot button { min-height: 44px; }
+  .bookcase { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); overflow: visible; gap: 18px 12px; }
+  .bookcase .catalogue-card { min-width: 0; align-self: start; overflow-wrap: anywhere; }
+  .book-jacket { padding: 20px 14px 20px 18px; min-height: 198px; gap: 10px; }
+  .book-border { inset: 7px; }
+  .book-jacket strong { font-size: 1.4rem; }
+  .jacket-caption { flex-wrap: wrap; }
+  .class-grid .catalogue-card, .address-book button, .task-book button, .faculty-list summary, .dispatches article { overflow-wrap: anywhere; }
+  .filters { display: grid; grid-template-columns: minmax(0,1fr); }
+  .filters label { min-width: 0; }
+  .filters select, .filters input, dialog select, dialog input, dialog textarea { width: 100%; min-height: 44px; font-size: 16px; }
+  .lesson select { min-height: 44px; max-width: 47%; font-size: 16px; }
+  .lesson strong { min-width: 0; overflow-wrap: anywhere; }
+  dialog:has(form) { width: min(100%,480px); max-width: 100%; max-height: calc(100dvh - 12px); margin: auto auto 0; padding: 20px var(--gutter) max(18px,env(safe-area-inset-bottom)); border-radius: 14px 14px 0 0; overscroll-behavior: contain; }
+  dialog .actions button { min-height: 44px; }
+}

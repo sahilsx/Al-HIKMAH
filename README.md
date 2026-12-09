@@ -1,40 +1,33 @@
-# دار العلوم — Darsgah Portal
+# Al-Hikmah Darasgah
 
-A fully-featured Islamic academy dashboard built with React + Framer Motion.
+The academy dashboard manages classes, students, attendance, fees, books, notices and tasks. The scholar directory, timetable and overview are calculated from saved records. New databases start empty. Add a class first, then enroll students.
 
-## Features
-- **Dashboard** — filter classes by day & subject, expandable class cards, live stats
-- **Weekly Schedule** — columnar timetable for all 7 days
-- **Scholars** — profiles for all 7 teachers with their associated classes
-- **Library** — 12 classical Islamic texts with availability status
-- **Announcements** — notices, events, and lectures
+## Run locally
 
-## Design
-- Deep emerald + warm gold palette with Islamic geometric patterns
-- Arabic calligraphy (Amiri font) throughout
-- Framer Motion spring physics for all animations
-- Fully responsive layout
+Use Node 22.13 or later, install the dependencies with `npm ci`, then run `npm start`. Open http://127.0.0.1:4173. The local backend uses SQLite in `.academy-data/academy.sqlite`. Set `PORT` or `ACADEMY_DATA_DIR` to change the port or database directory.
 
-## Setup
+## Hosted storage
 
-```bash
-# Install dependencies
-npm install
+The private Sites deployment runs the same API with a persistent D1 database. The hosting manifest declares the DB binding and the drizzle directory contains its schema migration. Local development and the hosted website use separate databases.
 
-# Start development server
-npm start
+The previous version stored records in the browser. Opening the updated website in that same browser and origin imports locally entered records. Unchanged examples are skipped, except for classes needed by an enrolled student. Import retries use stable identifiers. Conflicts preserve the original browser copy.
+
+## Vercel with MongoDB Atlas Free
+
+Choose an Atlas **Free (M0)** cluster. Give the app database user read/write access to the `darasgah` database and configure Atlas network access for the host running the API. Set these server-side environment variables in the Vercel project before deploying this repository:
+
+- `MONGODB_URI` — the Atlas driver connection string with the database user's URL-encoded credentials.
+- `ACADEMY_ADMIN_PASSWORD` — a strong, unique staff password. The API requires HTTP Basic authentication with username `admin` over HTTPS.
+- `MONGODB_DB` — optional database name, defaults to `darasgah`.
+
+Vercel serves the React build and runs `api/academy.mjs` as a Node function. All academy records share the `academy_records` collection. For local Atlas development, set `MONGODB_URI` in the ignored `.env.local` and run `npm start`. The local server binds to loopback.
+
+### Migrate existing records
+
+Pause edits during cutover. From the existing site, save the signed-in response from `/api/academy` as a private JSON file outside this repository. With the target Atlas credentials in `.env.local`, run:
+
+```sh
+node --env-file=.env.local scripts/import-atlas.mjs /path/to/academy-export.json
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## Build for Production
-
-```bash
-npm run build
-```
-
-## Tech Stack
-- React 18
-- Framer Motion 10
-- Lucide React (icons)
-- Google Fonts: Amiri (Arabic), Lato (Latin)
+The importer preserves identifiers, attendance links and revisions. It verifies each destination record and stops on conflicts. Identical records can be imported again. Keep the original site available until the verified record count matches and you have tested the Vercel deployment.

@@ -3,11 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0d4a35" />
-    <title>دارالعلوم — Darsgah Portal</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet" />
+    <meta name="theme-color" content="#172519" />
+    <meta name="description" content="The Al-Hikmah Darasgah academy workspace for Islamic studies, teaching schedules, enrollment and library records." />
+    <script>
+      if (!location.hash || location.hash === '#overview') {
+        const photo = document.createElement('link');
+        photo.rel = 'preload';
+        photo.as = 'image';
+        photo.imageSrcset = '/photography/jamia-pillars-small.webp 540w, /photography/jamia-pillars.webp 900w';
+        photo.imageSizes = '(max-width:640px) 100vw, 75vw';
+        document.head.appendChild(photo);
+      }
+    </script>
+    <link rel="stylesheet" href="%PUBLIC_URL%/type/fonts.css" />
+    <title>Al-Hikmah Darasgah | Academy workspace</title>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
