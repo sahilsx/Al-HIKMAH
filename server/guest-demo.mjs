@@ -1,9 +1,10 @@
 // Revision zero is insert-only in both stores. The final task marks a complete seed.
-export async function seedGuestDemo(store) {
+export async function guestRecords(store) {
   const lastId='demo-task-readers';
   const expandedId='demo-task-shelf-review';
-  if(await store.find('tasks',expandedId)) return;
-  const originalComplete=await store.find('tasks',lastId);
+  const existing=await store.list();
+  if(existing.some(row=>row.kind==='tasks' && row.id===expandedId)) return existing;
+  const originalComplete=existing.some(row=>row.kind==='tasks' && row.id===lastId);
   const noticeId='demo-notice-reading';
   const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   await store.write('notices',noticeId,{title:'Reading circle materials',type:'notice',date:day,desc:'The library desk has set aside readers for this week’s small-group lessons.'},0);
@@ -24,12 +25,7 @@ export async function seedGuestDemo(store) {
     ['attendance',date+'_demo-student-sara',{date,studentId:'demo-student-sara',status:'Present'}],
     ['attendance',date+'_demo-student-yusuf',{date,studentId:'demo-student-yusuf',status:'Excused'}]
   ];
-  if(!originalComplete){
-    await Promise.all(records.map(([kind,id,data])=>store.write(kind,id,data,0)));
-    await store.write('tasks',lastId,{title:'Prepare readers for the Arabic class',date,status:'Open'},0);
-  }
-
-  const more=[];
+  const more=originalComplete?[]:records;
   const add=(kind,id,data)=>more.push([kind,'demo-'+id,data]);
   const classes=[
     ['tajweed','Tajweed Workshop','Ustadha Maryam Dar','Monday','16:00','Reading room','Practice articulation and stopping rules.'],
@@ -78,8 +74,13 @@ export async function seedGuestDemo(store) {
   add('notices','notice-talk',{title:'Reading a Seerah map',type:'lecture',date:shiftedDate(2),desc:'Bring your map booklet to the library for a guided reading with Ustadha Amina.'});
   add('tasks','task-folders',{title:'Label the new student folders',status:'Complete',date:shiftedDate(-2)});
   add('tasks','task-portfolios',{title:'Collect handwriting portfolios',status:'Open',date:shiftedDate(2)});
-  // Bound concurrent database requests on the free Atlas tier.
-  for(let i=0;i<more.length;i+=8)
-    await Promise.all(more.slice(i,i+8).map(([kind,id,data])=>store.write(kind,id,data,0)));
+  if(store.insertMissing){
+    await store.insertMissing(more);
+  } else {
+    for(let i=0;i<more.length;i+=8)
+      await Promise.all(more.slice(i,i+8).map(([kind,id,data])=>store.write(kind,id,data,0)));
+  }
+  if(!originalComplete) await store.write('tasks',lastId,{title:'Prepare readers for the Arabic class',date,status:'Open'},0);
   await store.write('tasks',expandedId,{title:'Review the library loan shelf',status:'Open',date:shiftedDate(3)},0);
+  return store.list();
 }

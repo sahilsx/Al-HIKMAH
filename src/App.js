@@ -67,8 +67,8 @@ function Attendance({db,change,busy}) {
  </div><div className="filters"><label>Register date<input type="date" value={date} required onChange={e=>e.target.value&&setDate(e.target.value)}/></label><label>Class<select value={group} onChange={e=>setGroup(e.target.value)}><option value="">All classes</option>{db.classes.map(c=><option value={c.id} key={c.id}>{c.title}</option>)}</select></label></div>
  {rows.length?rows.map(s=><div key={s.id} className="lesson" data-mark={db.attendance[date]?.[s.id]?.status||undefined}><strong>{s.name}</strong><select aria-label={'Attendance for '+s.name} disabled={busy} value={db.attendance[date]?.[s.id]?.status||''} onChange={e=>change('attendance',{date,studentId:s.id,status:e.target.value},db.attendance[date]?.[s.id]?.revision||0)}>{['','Present','Absent','Excused'].map(v=><option key={v} value={v}>{v||'Unmarked'}</option>)}</select></div>):<p className="empty">Enroll a student in this class to start its attendance register.</p>}</section>;
 }
-export default function App({authorization,leave}){
- const [db,setDb]=useState(null),[page,setPage]=useState(currentPage),[modal,setModal]=useState(null),[error,setError]=useState('');
+export default function App({authorization,initialData=null,leave}){
+ const [db,setDb]=useState(initialData),[page,setPage]=useState(currentPage),[modal,setModal]=useState(null),[error,setError]=useState('');
  const [busy,setBusy]=useState(false),[migrationError,setMigrationError]=useState('');
  const serial=useRef(0),lock=useRef(false);
  const overviewReady=page==='overview' && Boolean(db);
@@ -81,11 +81,17 @@ export default function App({authorization,leave}){
  useEffect(()=>{
    let active=true;
    async function start(){
-     try {if(authorization.startsWith('Basic ')) await importLegacyRecords(authorization);}
+     let needsRefresh=!initialData;
+     try {
+       if(authorization.startsWith('Basic ') && localStorage.getItem('al-hikmah-academy-v1')){
+         needsRefresh=true;
+         await importLegacyRecords(authorization);
+       }
+     }
      catch {if(active)setMigrationError('Earlier browser records could not all be imported. They are still on this device. Reload to retry.');}
-     if(active)refresh().catch(()=>setError('Could not load academy records. Please retry.'));
+     if(active&&needsRefresh)refresh().catch(()=>setError('Could not load academy records. Please retry.'));
    }
-   start();
+   Promise.resolve().then(()=>{if(active)start();});
    function navigate(){
      const switchPage=()=>{setPage(currentPage());window.scrollTo({top:0,behavior:'instant'});};
      if(document.startViewTransition&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -96,7 +102,7 @@ export default function App({authorization,leave}){
    window.addEventListener('hashchange',navigate);window.addEventListener('focus',sync);
    const timer=setInterval(sync,30000);
    return ()=>{active=false;clearInterval(timer);window.removeEventListener('hashchange',navigate);window.removeEventListener('focus',sync);};
- },[refresh,authorization]);
+ },[refresh,authorization,initialData]);
  async function change(kind,record,revision){
    if(lock.current)return false;
    lock.current=true;setBusy(true);setError('');
@@ -111,8 +117,8 @@ export default function App({authorization,leave}){
  }
  function edit(kind,row){setError('');setModal({kind,row});}
  const Overview=authorization.startsWith('Guest ')?GuestOverview:Viewfinder;
- if(!db && page==='overview') return <div className="shell page-overview"><AtlasNavigation leave={leave} guest={authorization.startsWith('Guest ')} nav={nav} page={page} db={db}/><main id="main-content" tabIndex="-1"><Overview db={db}/><div className="content" id="academy-day" tabIndex="-1"><p role="status">{error||'Loading academy records…'}</p>{error&&<button onClick={()=>window.location.reload()}>Retry</button>}</div></main></div>;
- if(!db) return <main className="content"><h1>Academy workspace</h1><p role="status">{error||'Loading academy records…'}</p>{error&&<button onClick={()=>window.location.reload()}>Retry</button>}</main>;
+ if(!db && page==='overview') return <div className="shell page-overview"><AtlasNavigation leave={leave} guest={authorization.startsWith('Guest ')} nav={nav} page={page} db={db}/><main id="main-content" tabIndex="-1"><Overview db={db}/><div className="content" id="academy-day" tabIndex="-1"><p role="status">{error||'Loading academy records…'}</p>{error&&<button onClick={()=>{setError('');refresh().catch(()=>setError('Could not load academy records. Please retry.'));}}>Retry</button>}</div></main></div>;
+ if(!db) return <main className="content"><h1>Academy workspace</h1><p role="status">{error||'Loading academy records…'}</p>{error&&<button onClick={()=>{setError('');refresh().catch(()=>setError('Could not load academy records. Please retry.'));}}>Retry</button>}</main>;
  const spec=sections[page];
  const scholars=[...new Set(db.classes.map(r=>r.teacher))];
  const stats=[['students','Students enrolled',db.students.length,Users],['classes','Weekly classes',db.classes.length,CalendarDays],['scholars','Teaching scholars',scholars.length,GraduationCap],['books','Library titles',db.books.length,BookOpen]];

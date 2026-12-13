@@ -1,4 +1,4 @@
-import {seedGuestDemo} from './guest-demo.mjs';
+import {guestRecords} from './guest-demo.mjs';
 import {academyApi} from "./api.mjs";
 
 // A guest capability identifies one private workspace. Only its hash is stored.
@@ -23,6 +23,8 @@ export async function workspaceApi(request,password,getStore) {
     if(difference) return fail('Incorrect username or password.',401);
   }
   const store=await getStore(scope);
-  if(guest && request.method==='GET' && new URL(request.url).pathname==='/api/academy') await seedGuestDemo(store);
+  if(guest && request.method==='GET'){
+    return academyApi(request,{...store,list:()=>guestRecords(store)});
+  }
   return academyApi(request,store);
 }

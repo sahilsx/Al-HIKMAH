@@ -23,11 +23,12 @@ export default function Entry(){
         }
         authorization='Guest '+token;
       }
-      await loadAcademy(authorization);
-      setSession(authorization);
+      // Staff credentials must be checked before showing the shared workspace.
+      const initialData=authorization.startsWith('Basic ')?await loadAcademy(authorization):null;
+      setSession({authorization,initialData});
     } catch(err){setError(err.message || 'Unable to open the workspace. Please retry.');}
     finally {setBusy(false);}
   }
-  if(session)return <App authorization={session} leave={()=>{setSession('');setLogin(false);}}/>;
+  if(session)return <App authorization={session.authorization} initialData={session.initialData} leave={()=>{setSession('');setLogin(false);}}/>;
   return <Landing login={login} busy={busy} error={error} enter={enter} switchMode={mode=>{setLogin(mode);setError('');}}/>;
 }

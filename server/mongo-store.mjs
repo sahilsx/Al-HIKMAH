@@ -19,7 +19,18 @@ export function mongoStore(collection,scope='') {
   const key=(kind,id)=>(scope?scope+'/':'')+kind+'/'+id;
   return {
     list() {
-      return collection.find(scope?{scope}:{}, {projection:{_id:0}}).sort({createdAt:-1,_id:-1}).toArray();
+      return collection.find(scope?{scope,_id:{$gte:scope+'/',$lt:scope+'0'}}:{}, {projection:{_id:0}}).sort({createdAt:-1,_id:-1}).toArray();
+    },
+    async insertMissing(records) {
+      if(!records.length)return;
+      const createdAt=new Date();
+      await collection.bulkWrite(records.map(([kind,id,data])=>({
+        updateOne:{
+          filter:{_id:key(kind,id)},
+          update:{$setOnInsert:{...(scope?{scope}:{}),kind,id,data,revision:1,createdAt}},
+          upsert:true
+        }
+      })),{ordered:false});
     },
     find(kind,id) {
       return collection.findOne({_id:key(kind,id)},{projection:{_id:0}});
