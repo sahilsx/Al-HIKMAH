@@ -1,8 +1,10 @@
 export function sqlStore(db,scope='') {
   const prefix=scope?scope+'/':'';
   return {
-    async list() {
-      const {results} = await db.prepare('SELECT kind,id,data,revision FROM academy_record WHERE instr(kind,?)=1 AND instr(substr(kind,?),char(47))=0 ORDER BY rowid DESC').bind(prefix,prefix.length+1).all();
+    async list(kinds) {
+      const condition=kinds?'kind IN ('+kinds.map(()=>'?').join(',')+')':'instr(kind,?)=1 AND instr(substr(kind,?),char(47))=0';
+      const args=kinds?kinds.map(kind=>prefix+kind):[prefix,prefix.length+1];
+      const {results} = await db.prepare('SELECT kind,id,data,revision FROM academy_record WHERE '+condition+' ORDER BY rowid DESC').bind(...args).all();
       return results.map(row => ({...row,kind:row.kind.slice(prefix.length),data:JSON.parse(row.data)}));
     },
     async find(kind,id) {

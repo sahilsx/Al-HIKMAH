@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {Search, Pencil, Check, Clock3, X} from 'lucide-react';
 import './directories.css';
+import {useSectionMotion} from './useSectionMotion';
 import {NoticeSlip} from './NoticeSlip';
 import {Catalogue} from './WorkspaceVisuals';
 import {days, sections, labelFor} from './academy';
@@ -77,6 +78,7 @@ function TaskBook({rows,onEdit}){
 }
 
 export function Ledger({db,page,onEdit}){
+  useSectionMotion('[data-guest] :is(.class-grid .catalogue-card,.bookcase .catalogue-card,.address-book section,.full-slip,.task-book section,.fee-statement)','register-entered');
   const spec=sections[page];
   const [query,setQuery]=useState(''),[filter,setFilter]=useState('All'),[weekday,setWeekday]=useState('All');
   const fields=spec.fields.filter(([key])=>!['description','desc'].includes(key));

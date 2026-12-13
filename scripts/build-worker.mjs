@@ -9,7 +9,7 @@ for(const path of readdirSync('build',{recursive:true})){
   if(mime) assets['/'+path]=[mime,readFileSync('build/'+path,'utf8')];
 }
 const schema=readFileSync('src/recordSchema.mjs','utf8');
-const api=readFileSync('server/api.mjs','utf8').replace("import { sections } from '../src/recordSchema.mjs';",schema);
+const api=readFileSync('server/api.mjs','utf8').replace("import { sections, scholarKey } from '../src/recordSchema.mjs';",schema);
 mkdirSync('dist/server',{recursive:true});
 writeFileSync('dist/server/index.js',api+'\n'+readFileSync('server/guest-demo.mjs','utf8')+'\n'+readFileSync('server/access.mjs','utf8').replace(/^import .*;$/gm,'')+'\n'+readFileSync('server/sql-store.mjs','utf8')+'\nconst assets='+JSON.stringify(assets)+`;
 export default {async fetch(request,env){

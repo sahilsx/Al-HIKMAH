@@ -18,7 +18,7 @@ export async function guestRecords(store) {
     ['students','demo-student-sara',{name:'Sara Latif',classId:'demo-class-reading',guardian:'Hina Latif'}],
     ['students','demo-student-yusuf',{name:'Yusuf Amin',classId:'demo-class-reading',guardian:'Salim Amin'}],
     ['students','demo-student-inaya',{name:'Inaya Bashir',classId:'demo-class-arabic',guardian:'Rukhsana Bashir'}],
-    ['books','demo-book-reader',{title:'First Arabic Reader',author:'Darasgah teaching circle',subject:'Arabic language',status:'On loan'}],
+    ['books','demo-book-reader',{title:'First Arabic Reader',author:'Darasgah teaching circle',subject:'Arabic language',status:'On loan',borrower:'Yusuf Amin'}],
     ['books','demo-book-recitation',{title:'Recitation Practice Notebook',author:'Maryam Dar',subject:'Qur’an studies',status:'Available'}],
     ['fees','demo-fee-sara',{studentId:'demo-student-sara',title:'Monthly tuition',amount:'450',date,status:'Paid'}],
     ['fees','demo-fee-inaya',{studentId:'demo-student-inaya',title:'Monthly tuition',amount:'450',date,status:'Due'}],
@@ -62,14 +62,14 @@ export async function guestRecords(store) {
       more.push(['attendance',lessonDate+'_'+studentId,{studentId,date:lessonDate,status}]);
     }
   }
-  for(const [id,title,author,subject,status] of [
-    ['script','Joined Letters Workbook','Farhan Shah','Handwriting','On loan'],
+  for(const [id,title,author,subject,status,borrower] of [
+    ['script','Joined Letters Workbook','Farhan Shah','Handwriting','On loan','Safiya Mir'],
     ['patterns','Arabic Sentence Patterns','Bilal Mir','Grammar','Available'],
     ['journal','The Reflection Journal','Amina Qadri','Reading','Available'],
-    ['revision','A Companion to Daily Revision','Imran Bhat','Hifz','On loan'],
+    ['revision','A Companion to Daily Revision','Imran Bhat','Hifz','On loan','Rehan Wani'],
     ['sounds','Sounds of Qur’anic Arabic','Maryam Dar','Tajweed','Available'],
     ['maps','Maps for the Seerah Circle','Darasgah teaching circle','History','Available']
-  ]) add('books','book-'+id,{title,author,subject,status});
+  ]) add('books','book-'+id,{title,author,subject,status,borrower:borrower||''});
   add('notices','notice-exhibition',{title:'Handwriting display',type:'event',date:shiftedDate(4),desc:'Families are invited to view the handwriting class portfolios in the studio.'});
   add('notices','notice-talk',{title:'Reading a Seerah map',type:'lecture',date:shiftedDate(2),desc:'Bring your map booklet to the library for a guided reading with Ustadha Amina.'});
   add('tasks','task-folders',{title:'Label the new student folders',status:'Complete',date:shiftedDate(-2)});

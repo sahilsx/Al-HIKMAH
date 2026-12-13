@@ -1,7 +1,8 @@
-import React,{useRef,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {ArrowRight, BookOpen, CalendarDays, ClipboardList, GraduationCap, Library, Wallet} from 'lucide-react';
 import {useSectionMotion,steerSurface,releaseSurface} from './useSectionMotion';
 import './landing.css';
+import './binding.css';
 
 const volumes=[
   {title:'Teaching', label:'Class directory', type:'Academic register', Icon:CalendarDays, detail:'Plan weekly classes and keep scholars, rooms and reading lists together.'},
@@ -12,16 +13,56 @@ const volumes=[
 function BookScene(){
   const [index,setIndex]=useState(0);
 
+  const stage=useRef(null);
+  useEffect(()=>{
+    const desktop=matchMedia('(min-width:900px) and (prefers-reduced-motion:no-preference)');
+    const node=stage.current;
+    let frame=0;
+    function update(){
+      frame=0;
+      const bounds=node.getBoundingClientRect();
+      const progress=Math.min(1,Math.max(0,-bounds.top/(bounds.height*.72)));
+      node.style.setProperty('--travel',String(progress));
+    }
+    function schedule(){
+      if(!frame) frame=requestAnimationFrame(update);
+    }
+    function configure(){
+      window.removeEventListener('scroll',schedule);
+      window.removeEventListener('resize',schedule);
+      cancelAnimationFrame(frame);
+      frame=0;
+      if(desktop.matches){
+        window.addEventListener('scroll',schedule,{passive:true});
+        window.addEventListener('resize',schedule);
+        schedule();
+      }
+    }
+    configure();
+    desktop.addEventListener('change',configure);
+    return ()=>{
+      cancelAnimationFrame(frame);
+      desktop.removeEventListener('change',configure);
+      window.removeEventListener('scroll',schedule);
+      window.removeEventListener('resize',schedule);
+    };
+  },[]);
   const item=volumes[index],Icon=item.Icon;
-  return <section className="book-stage" aria-label="Explore workspace registers">
+  return <section ref={stage} className="book-stage" aria-label="Explore workspace registers">
     <div className="book-scene" onPointerMove={steerSurface} onPointerLeave={releaseSurface}>
+      <div className="binding-arch" aria-hidden="true"><i/><i/></div>
       <div className="book-shadow"/>
+      <div className="camera-rig">
       <div className={'book-model volume-'+index} aria-hidden="true">
-        <div className="book-depth"/><div className="book-cover"><div className="book-frame">
+        <div className="book-depth"/>
+        <div className="paper-edge"/><div className="paper-foot"/>
+        <div className="ruled-leaf"><Icon size={24}/><b>{item.label}</b><div/></div>
+        <div className="silk-marker"/>
+        <div className="book-cover" key={item.title}><div className="book-frame">
         <div className="cover-imprint">Al-Hikmah Darasgah</div>
         <div className="cover-seal"><div/><BookOpen size={32} strokeWidth={1.1}/></div>
-        <strong key={index}>{item.label}</strong><span>{item.type}</span></div></div>
-      </div>
+        <strong>{item.label}</strong><span>{item.type}</span></div></div>
+      </div></div>
     </div>
     <div className="volume-controls" aria-label="Choose a register">{volumes.map((v,i)=><button type="button" key={v.title} aria-pressed={i===index} onClick={()=>setIndex(i)}>{v.title}</button>)}</div>
     <p className="volume-caption" aria-live="polite"><Icon size={16}/>{item.detail}</p>
@@ -42,11 +83,11 @@ function RegisterPreview(){
   return <section className="register-preview" aria-labelledby="preview-title">
     <div className="preview-copy"><h2 id="preview-title">At the<br/><i>teacher’s desk.</i></h2>
     <p>Walk through a class day. Choose a stage and try the checklist.</p>
-    <div className="day-options" role="group" aria-label="Class stage">{routines.map((r,i)=><button key={r.name} aria-pressed={selected===i} onClick={()=>setSelected(i)}>{r.name}</button>)}</div></div>
+    <div className="day-options" style={{'--stage':selected}} role="group" aria-label="Class stage">{routines.map((r,i)=><button key={r.name} aria-pressed={selected===i} onClick={()=>setSelected(i)}>{r.name}</button>)}</div></div>
     <div className="folio-mat"><div className="desk-folio"><div className="folio-heading"><BookOpen size={18}/><span>Practice register</span></div>
     <div className="folio-page" key={current.name}><h3>{current.title}</h3>
     {current.items.map(item=><label key={item}><input type="checkbox" checked={!!checked[item]} onChange={()=>setChecked(previous=>({...previous,[item]:!previous[item]}))}/><span>{item}</span></label>)}</div>
-    <div className="folio-progress"><progress value={done} max={current.items.length} aria-label="Checklist progress"/><small aria-live="polite">{done} of {current.items.length} complete</small></div></div></div>
+    <div className="folio-progress"><div className="progress-ruler" aria-hidden="true">{current.items.map(item=><i key={item} data-done={!!checked[item]}/>)}</div><progress className="sr-only" value={done} max={current.items.length} aria-label="Checklist progress"/><small aria-live="polite">{done} of {current.items.length} complete</small></div></div></div>
   </section>;
 }
 

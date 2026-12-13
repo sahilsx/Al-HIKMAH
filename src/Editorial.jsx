@@ -2,8 +2,11 @@ import React from 'react';
 import {ArrowUpRight, BookOpen, GraduationCap, Plus} from 'lucide-react';
 
 export function Faculty({db,scholars,onEdit}){
- return <section className="faculty-list">{!scholars.length&&<p className="empty">Add a class with its scholar to start the directory.</p>}
- {scholars.map(name=>{const classes=db.classes.filter(r=>r.teacher===name);return <details key={name}><summary><i className="scholar-seal" aria-hidden="true"><GraduationCap size={20}/></i><span>{name}</span><small>{classes.length} {classes.length===1?'class':'classes'}</small><Plus size={19}/></summary><div className="faculty-schedule">{classes.map(c=><button key={c.id} onClick={()=>onEdit('classes',c)}><strong>{c.title}</strong><span>{c.day} · {c.time} · {c.room}</span></button>)}</div></details>})}</section>;
+ return <section className="faculty-list">{!scholars.length&&<p className="empty">Add a scholar to start the directory.</p>}
+ {scholars.map(({name,classes,profile})=>{return <details key={name}><summary><i className="scholar-seal" aria-hidden="true"><GraduationCap size={20}/></i><span>{name}</span><small>{classes.length} {classes.length===1?'class':'classes'}</small><Plus size={19}/></summary><div className="faculty-schedule">
+    <button onClick={()=>onEdit('scholars',profile||{name,originalName:name,sourceClassId:classes[0].id})}><strong>Edit scholar</strong><span>{profile?.subject}</span></button>
+    {!classes.length&&<p>No classes assigned yet.</p>}
+    {classes.map(c=><button key={c.id} onClick={()=>onEdit('classes',c)}><strong>{c.title}</strong><span>{c.day} · {c.time} · {c.room}</span></button>)}</div></details>})}</section>;
 }
 
 export function Colophon(){

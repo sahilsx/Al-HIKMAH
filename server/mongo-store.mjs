@@ -18,8 +18,10 @@ export async function atlasStore(scope='') {
 export function mongoStore(collection,scope='') {
   const key=(kind,id)=>(scope?scope+'/':'')+kind+'/'+id;
   return {
-    list() {
-      return collection.find(scope?{scope,_id:{$gte:scope+'/',$lt:scope+'0'}}:{}, {projection:{_id:0}}).sort({createdAt:-1,_id:-1}).toArray();
+    list(kinds) {
+      const filter=scope?{scope,_id:{$gte:scope+'/',$lt:scope+'0'}}:{};
+      if(kinds) filter.kind={$in:kinds};
+      return collection.find(filter, {projection:{_id:0}}).sort({createdAt:-1,_id:-1}).toArray();
     },
     async insertMissing(records) {
       if(!records.length)return;

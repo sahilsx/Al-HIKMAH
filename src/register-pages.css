@@ -81,3 +81,60 @@
   .page-tasks .task-book button:hover .task-mark {transform:perspective(180px) rotateY(-18deg);}
   .page-notices .full-slip:hover .slip-date {transform:perspective(280px) rotateY(9deg);}
 }
+
+/* The same two choices appear on the shelf and inside the book form. */
+.bookcase .book-edit {display:block;width:100%;border:0;padding:0;background:none;text-align:left;color:inherit;overflow-wrap:anywhere;}
+.bookcase .loan-options {margin-top:10px;}
+.loan-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:3px;gap:2px;border:1px solid #c9c4af;border-radius:9px;background:#eeeade;}
+.loan-options button {min-height:42px;padding:4px 2px;border:0;border-radius:6px;color:#474a3e;background:transparent;font:600 .92rem/1.1 var(--sans);}
+.loan-options button[aria-pressed=true] {color:#fffaf0;background:#295640;box-shadow:0 2px 3px #30271924;}
+.loan-options button:last-child[aria-pressed=true] {background:#844728;}
+.loan-options button:focus-visible,.book-edit:focus-visible {outline:2px solid #345d4c;outline-offset:2px;}
+.loan-field {border:0;margin:0;padding:0;}
+.loan-field legend {padding:0;margin-bottom:6px;font-size:.9rem;font-weight:700;color:var(--binding);}
+.loan-holder {display:flex;align-items:center;gap:6px;font-size:.92rem;color:#754128;margin:9px 0 0;overflow-wrap:anywhere;}
+.loan-holder svg {flex:none;}
+@media(max-width:480px){.bookcase .loan-options button{font-size:.81rem;}}
+@media(prefers-reduced-motion:no-preference){
+  .loan-options button {transition:transform .16s ease-out,background-color .2s ease-out;}
+  .loan-options button:active {transform:scale(.96);}
+}
+.loan-title {display:grid;gap:3px;overflow-wrap:anywhere;}
+.loan-title strong {font:500 1.45rem/1.15 var(--serif);}
+.loan-title span {color:#5f645b;font-size:.92rem;}
+.loan-field .record-hint {overflow-wrap:anywhere;}
+
+.shelf-title,.shelf-author {display:none;}
+@media(max-width:740px) {
+  .page-books .bookcase {grid-template-columns:minmax(0,1fr);gap:0;padding:0;}
+  .page-books .bookcase .catalogue-card {
+    --jacket:clamp(61px,17vw,78px);
+    position:relative;display:grid;grid-template-columns:calc(var(--jacket) + 18px) minmax(0,1fr);
+    align-content:center;min-height:calc(var(--jacket) * 1.36 + 30px);
+    padding:13px 0;border-top:1px solid #d7d1c0;
+  }
+  .page-books .book-edit {grid-column:1/-1;padding-left:calc(var(--jacket) + 18px);min-height:42px;}
+  .page-books .book-jacket {
+    position:absolute;left:0;top:14px;width:var(--jacket);height:calc(var(--jacket) * 1.36);min-height:0;
+    align-items:center;justify-content:center;padding:0;gap:0;border-left-width:5px;
+    box-shadow:1px 2px #e3d9bc,2px 3px #998e74;border-radius:1px 4px 3px 1px;
+  }
+  .page-books .book-jacket strong,.page-books .book-jacket>span:last-child {display:none;}
+  .page-books .book-jacket .book-border {inset:6px 6px 6px 4px;border:1px solid #e7c88885;}
+  .page-books .book-border::after,.page-books .book-border::before {
+    content:'';position:absolute;inset:9px 23% auto;border-block:1px solid #ead198aa;height:3px;
+  }
+  .page-books .book-border::after {top:auto;bottom:9px;}
+  .page-books .book-jacket svg {width:19px;height:19px;color:#ffe6ad;stroke-width:1.35;}
+  .page-books .jacket-caption {display:block;padding:0;border:0;}
+  .page-books .shelf-title {display:block;font:500 clamp(1.09rem,4.65vw,1.28rem)/1.13 var(--serif);letter-spacing:-.022em;color:#21382e;}
+  .page-books .shelf-meta {display:block;margin-top:3px;font:400 .82rem/1.25 var(--sans);color:#636658;}
+  .page-books .shelf-author {display:inline;}
+  .page-books .shelf-author::after {content:' · ';color:#997952;}
+  .page-books .bookcase .loan-options {grid-column:2;justify-self:start;width:min(100%,174px);padding:2px;margin-top:7px;border-radius:7px;}
+  .page-books .bookcase .loan-options button {font-size:.82rem;padding:3px;min-height:32px;border-radius:5px;}
+  .page-books .loan-holder {grid-column:2;gap:5px;margin:5px 0 0;font-size:.82rem;}
+  .page-books .loan-holder svg {width:13px;}
+  .page-books .loan-title strong {font-size:1.21rem;}
+  .page-books .record-actions button,.page-books .loan-field button {min-height:40px;font-size:.91rem;}
+}

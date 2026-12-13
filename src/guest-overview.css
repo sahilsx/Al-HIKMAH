@@ -19,7 +19,7 @@
 .guest-links a {display:inline-flex;align-items:center;gap:12px;min-height:44px;font-weight:700;}
 .guest-links a:first-child {padding:10px 17px;background:#ecd29e;color:#173c30;border-radius:5px;}
 .guest-links a:last-child {text-decoration:underline;text-underline-offset:5px;}
-.agenda-sheet {position:relative;justify-self:center;width:min(100%,425px);padding:clamp(18px,2.6vw,38px);color:#233d33;background:#faf5e5;border-radius:3px 8px 8px 3px;border-left:6px solid #bd925e;box-shadow:4px 5px #dfd5bd,8px 10px #ada78b,14px 21px 34px #041b1866;transform:rotate(1.5deg);}
+.agenda-sheet {position:relative;width:100%;padding:clamp(18px,2.6vw,38px);color:#233d33;background:#faf5e5;border-radius:3px 8px 8px 3px;border-left:6px solid #bd925e;box-shadow:0 2px 3px #1f241c30;}
 .agenda-sheet::before {content:'';position:absolute;right:28px;top:0;width:17px;height:28px;background:#976044;clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%);}
 .agenda-imprint {color:#675937;border-bottom:1px solid #c8c4b2;padding-bottom:12px;}
 #guest-attention {margin:18px 0 12px;font:500 clamp(2.15rem,3.2vw,3.4rem)/1 var(--serif);letter-spacing:-.045em;}
@@ -29,3 +29,65 @@
 .attention-links svg:first-child {color:#836c44;}
 @media(max-width:740px){.guest-opening{grid-template-columns:minmax(0,1fr);padding:34px 6vw 40px;gap:26px;}.guest-welcome h1{font-size:clamp(3.45rem,11vw,5rem);margin:14px 0;}.guest-links{gap:14px;margin-top:15px;}.agenda-sheet{width:100%;max-width:none;transform:none;}.guest-orrery i{top:75%;}}
 @media(prefers-reduced-motion:reduce){.guest-orrery i:nth-child(2){animation:none;}}
+
+/* The cover, page edges and live register occupy separate depth planes. */
+.desk-stage {width:min(100%,440px);justify-self:center;perspective:1100px;padding:12px 8px 16px 18px;}
+.desk-binding {position:relative;transform-style:preserve-3d;transform:rotateY(-7deg) rotateX(5deg) rotateZ(1.5deg);}
+.desk-board,.desk-leaves {position:absolute;pointer-events:none;}
+.desk-board {
+  inset:-12px -10px -16px -19px;border-radius:8px 14px 14px 8px;
+  background:linear-gradient(90deg,#482f24,#92694a 12px,#594130 23px,#644533);
+  border:1px solid #b18b58;box-shadow:8px 19px 28px #07181266;
+  transform:translateZ(-16px) rotate(-3deg);transform-origin:bottom left;
+}
+.desk-board i {display:block;position:absolute;right:-9px;top:23%;height:36px;width:14px;background:#bf995e;border-radius:0 4px 4px 0;}
+.desk-board i:nth-child(2){top:44%;background:#95ab8b;}
+.desk-board i:last-child{top:65%;background:#b3654d;}
+.desk-leaves {inset:1px -3px -8px -2px;transform:translateZ(-6px);border-radius:6px;background:repeating-linear-gradient(#e5dabe 0 2px,#b4a588 2px 3px);}
+.desk-binding .agenda-sheet {border-left:4px double #c1a573;transform-origin:left center;}
+.desk-binding .agenda-sheet::before {background:linear-gradient(90deg,#83442f,#bd7553,#86432b);height:37px;}
+.guest-welcome p {min-height:2.9em;}
+.guest-opening {perspective:1200px;}
+.guest-welcome em {display:inline-block;}
+@media(prefers-reduced-motion:no-preference){
+  .guest-welcome h1 {animation:guest-type .52s var(--ease);}
+  .guest-welcome em {animation:guest-type .55s .08s backwards var(--ease);}
+  .guest-links {animation:guest-type .45s .14s backwards var(--ease);}
+  .desk-board {animation:desk-bind .68s var(--ease);}
+  .guest-opening .desk-binding .agenda-sheet.overview-arrived {animation:desk-page .63s var(--ease);}
+  .attention-links a:active svg:first-child {transform:perspective(140px) rotateY(20deg);}
+  .attention-links a svg:first-child {transition:transform .18s ease-out;}
+  .page-overview:has(.guest-opening) .register-folio.overview-arrived {animation:none;}
+  .guest-opening+.content .overview-arrived .folio-cover::before {animation:rule-cover .68s var(--ease);transform-origin:bottom;}
+  .guest-opening+.content .overview-arrived .folio-tab {animation:unfold-tab .45s backwards var(--ease);}
+  .guest-opening+.content .overview-arrived .folio-classes .folio-tab {animation-delay:55ms;}
+  .guest-opening+.content .overview-arrived .folio-scholars .folio-tab {animation-delay:110ms;}
+  .guest-opening+.content .overview-arrived .folio-books .folio-tab {animation-delay:165ms;}
+  .guest-opening+.content .week-instrument.overview-arrived {animation:none;}
+  .guest-opening+.content .overview-arrived .dial-center {animation:clock-seat .55s var(--ease);}
+  .guest-opening+.content .notice-pocket.overview-arrived {animation:none;}
+  .guest-opening+.content .overview-arrived .compact-slip {animation:file-slip .44s backwards var(--ease);}
+  .guest-opening+.content .overview-arrived .compact-slip:nth-of-type(2) {animation-delay:65ms;}
+  .guest-opening+.content .overview-arrived .compact-slip:nth-of-type(3) {animation-delay:130ms;}
+  @keyframes guest-type {from{translate:0 9px;rotate:x -9deg;}}
+  @keyframes desk-bind {from{transform:translateZ(-26px) rotate(-9deg);}}
+  @keyframes desk-page {from{transform:perspective(1000px) rotateY(-12deg) translateY(-6px);}}
+  @keyframes rule-cover {from{scale:1 .82;}}
+  @keyframes unfold-tab {from{transform:perspective(200px) rotateX(-48deg);}}
+  @keyframes clock-seat {from{transform:perspective(500px) rotateX(22deg) scale(.91);}}
+  @keyframes file-slip {from{transform:perspective(700px) translateY(6px) rotateX(-9deg);}}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (min-width:900px){
+  .desk-binding {transition:transform .28s ease-out;transform:rotateY(calc(-7deg + var(--aim-x,0)*9deg)) rotateX(calc(5deg - var(--aim-y,0)*7deg)) rotateZ(1.5deg);}
+  .desk-binding .agenda-sheet::after {content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 28%,#fff6 48%,transparent 65%);opacity:0;transition:opacity .2s;}
+  .desk-stage:hover .agenda-sheet::after {opacity:.4;transform:translateX(calc(var(--aim-x,0)*25%));}
+}
+@media(max-width:740px){
+  .desk-stage {padding:6px 9px 12px;max-width:440px;}
+  .desk-binding {transform:none;}
+  .desk-board {inset:-5px -4px -10px -7px;transform:rotate(-1deg);box-shadow:2px 8px 12px #0b241e55;}
+  .desk-board i {right:-6px;}
+  .desk-leaves {transform:none;}
+  .guest-opening .desk-binding .agenda-sheet.overview-arrived {animation-duration:.34s;}
+  .guest-links a:first-child {padding-inline:12px;}
+}

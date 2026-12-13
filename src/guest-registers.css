@@ -1,0 +1,64 @@
+/* The gold rule, binding and inset border tie the different registers together. */
+[data-guest] .section-intro {
+  isolation:isolate;box-shadow:0 3px #e0d7c3,0 5px #c9bea7;
+  margin-bottom:clamp(26px,3vw,42px);
+}
+[data-guest] .section-intro::after {
+  content:'';position:absolute;pointer-events:none;inset:7px;
+  border:1px solid #edd5a947;border-radius:2px 10px 3px 3px;
+}
+[data-guest] .register-insignia {box-shadow:0 0 0 5px #fff2cb0d,0 0 0 6px #edd4a337;}
+[data-guest] .register-tools .register-search {border-bottom:2px solid #ae9977;}
+[data-guest] .register-tools .register-search:focus-within {outline-color:#647659;}
+[data-guest] .register-search button {min-width:40px;min-height:42px;}
+[data-guest] .faculty-list details,[data-guest] .task-book section {box-shadow:1px 3px #e3dccb;}
+[data-guest] .faculty-list details[open] {border-left:4px double #647759;}
+[data-guest] .faculty-list details[open] summary {background:#eef0df;}
+[data-guest] .task-book li:last-child button {border-bottom:0;}
+[data-guest] .task-book [data-status="Complete"] .task-mark {background:#365845;color:#fff7df;border-color:#365845;}
+[data-guest] .bookcase .book-jacket {isolation:isolate;}
+[data-guest] .book-jacket::after {
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(112deg,transparent 24%,#fff3ca24 43%,transparent 59%);
+}
+[data-guest] .roll-sheet .lesson[data-mark] select {font-weight:700;}
+[data-guest] .roll-sheet .lesson[data-mark="Present"] select {color:#28563f;background:#edf3e8;}
+[data-guest] .roll-sheet .lesson[data-mark="Absent"] select {color:#813f2d;background:#fbece5;}
+[data-guest] .roll-sheet .lesson[data-mark="Excused"] select {color:#69532b;background:#fcf2da;}
+@media(prefers-reduced-motion:no-preference) {
+  [data-guest] {--turn-time:460ms;--fold:12deg;}
+  [data-guest] .section-intro::after {animation:draw-rule var(--turn-time) var(--ease);}
+  [data-guest] .section-intro h1 {animation:register-title var(--turn-time) var(--ease);}
+  [data-guest] .section-intro .primary {animation:stamp-button .32s .08s backwards var(--ease);}
+  [data-guest] .roster-tally {animation:tally-deal var(--turn-time) var(--ease);}
+  [data-guest] .address-book .register-entered h2 {animation:drop-tab .36s var(--ease);}
+  [data-guest] .class-grid .register-entered {animation:program-fold var(--turn-time) calc(var(--order) * 32ms) backwards var(--ease);transform-origin:top;}
+  [data-guest] .faculty-list details[open] .faculty-schedule {transform-origin:top;animation:schedule-open .34s var(--ease);}
+  [data-guest] .roll-banner progress {transform-origin:left;animation:draw-rule .45s var(--ease);}
+  [data-guest] .roll-sheet .lesson[data-mark] select {animation:mark-entry .22s var(--ease);}
+  [data-guest] .fee-statement.register-entered .collection-ring {animation:balance-turn .58s var(--ease);}
+  [data-guest] .fee-statement.register-entered .fee-outstanding {animation:statement-open .42s var(--ease);transform-origin:left;}
+  [data-guest] .bookcase .register-entered .book-jacket {animation:shelf-book var(--turn-time) calc(var(--order)*35ms) backwards var(--ease);}
+  [data-guest] .task-book .register-entered h2 {animation:drop-tab .38s var(--ease);transform-origin:top;}
+  [data-guest] .task-book .register-entered .task-mark {animation:stamp-button .35s .12s backwards var(--ease);}
+  [data-guest] .full-slip.register-entered {animation:dispatch-paper var(--turn-time) var(--ease);}
+  [data-guest] .full-slip.register-entered .slip-date {animation:date-stamp .38s .09s backwards var(--ease);}
+  @keyframes draw-rule {from{scale:.82 1;opacity:.25;}}
+  @keyframes register-title {from{transform:perspective(800px) rotateX(var(--fold)) translateY(5px);}}
+  @keyframes stamp-button {from{scale:1.035;translate:0 -3px;}}
+  @keyframes tally-deal {from{rotate:-6deg;translate:-8px 6px;}}
+  @keyframes drop-tab {from{transform:perspective(320px) rotateX(-24deg);translate:0 -4px;}}
+  @keyframes program-fold {from{transform:perspective(850px) rotateX(calc(-1 * var(--fold)));}}
+  @keyframes schedule-open {from{transform:perspective(700px) rotateX(var(--fold));opacity:.65;}}
+  @keyframes mark-entry {from{rotate:x 16deg;}}
+  @keyframes balance-turn {from{transform:perspective(360px) rotateY(-24deg) rotateZ(-9deg);}}
+  @keyframes statement-open {from{transform:perspective(700px) rotateY(calc(-1 * var(--fold)));}}
+  @keyframes shelf-book {from{transform:perspective(800px) rotateY(calc(-1.6 * var(--fold)));translate:0 6px;}}
+  @keyframes dispatch-paper {from{translate:0 7px;rotate:z -.8deg;}}
+  @keyframes date-stamp {from{transform:perspective(380px) rotateY(var(--fold));}}
+}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference) {
+  [data-guest] {--turn-time:310ms;--fold:6deg;}
+  [data-guest] .bookcase .register-entered .book-jacket,[data-guest] .class-grid .register-entered {animation-delay:0s;}
+  [data-guest] .roll-sheet .lesson[data-mark] select {animation:none;}
+}

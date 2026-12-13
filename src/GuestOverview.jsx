@@ -1,5 +1,6 @@
 import React from 'react';
 import {ArrowRight,BookOpen,ClipboardList,Wallet,Sun} from 'lucide-react';
+import {steerSurface,releaseSurface} from './useSectionMotion';
 import './guest-overview.css';
 
 export default function GuestOverview({db}){
@@ -16,6 +17,10 @@ export default function GuestOverview({db}){
       <p>{db?<>Your guest register brings together <b>{db.students.length} students</b> and <b>{db.classes.length} weekly classes.</b></>:'Opening your guest register…'}</p>
       <div className="guest-links"><a href="#students">Student register <ArrowRight size={17}/></a><a href="#attendance">Take attendance</a></div>
     </div>
+    <div className="desk-stage" onPointerMove={steerSurface} onPointerLeave={releaseSurface}>
+    <div className="desk-binding">
+    <div className="desk-board" aria-hidden="true"><i/><i/><i/></div>
+    <div className="desk-leaves" aria-hidden="true"/>
     <section className="agenda-sheet" aria-labelledby="guest-attention">
       <div className="agenda-imprint"><ClipboardList size={18}/> Academy desk</div>
       <h2 id="guest-attention">Needs attention</h2>
@@ -23,5 +28,5 @@ export default function GuestOverview({db}){
         <a key={page} href={'#'+page}><Icon size={18}/><span>{label}</span>
           <strong>{db?db[page].filter(row=>row.status===status).length:'—'}</strong><ArrowRight size={15}/></a>
       )}</div>
-    </section></section>;
+    </section></div></div></section>;
 }

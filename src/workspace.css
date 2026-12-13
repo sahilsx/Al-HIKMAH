@@ -61,16 +61,6 @@ body { background: var(--linen); }
   .atlas-bar .atlas-mark { width: 27px; height: 27px; margin-right: 2px; }
   .atlas-shortcuts { display: none; }
   .index-toggle { margin-left: auto; }
-  .phone-nav {
-    display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); position: relative;
-    background: #fffdf8; border-bottom: 1px solid var(--hairline);
-    padding: 4px 8px; overflow: visible;
-  }
-  .phone-nav a { display: grid; place-content: center; justify-items: center; gap: 4px; min-height: 50px; margin: 0; padding: 4px; color: #47564b; font: 700 .74rem var(--sans); }
-  .phone-nav a[aria-current] svg { color: currentColor; }
-  .phone-nav a[aria-current]::before { content: none; }
-  .phone-nav a:hover { background: #edf0e8; }
-  .phone-nav a[aria-current] { background: #e6eee3; color: #1a4937; border-radius: 7px; }
   .atlas-index { width: min(420px,100%); }
   .index-layout { display: block; }
   .index-proof { display: none; }

@@ -10,7 +10,6 @@ dialog.record-dialog:has(form) {
 .record-dialog::backdrop {background:#10271fd4;}
 .record-form {display:flex;flex-direction:column;max-height:inherit;}
 .record-heading {position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:16px;padding:24px 26px;background:var(--binding,#315442);color:#fff6dd;border-bottom:4px double var(--foil);}
-.record-heading::before {content:'';position:absolute;z-index:-1;inset:0 0 0 45%;background:repeating-radial-gradient(ellipse at 95% 110%,transparent 0 12px,#edd4a328 13px,transparent 14px 24px);}
 .record-heading>div {flex:1;}
 .record-heading p {color:#ecd8af;font:.72rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;}
 .record-heading h2 {color:inherit;font:500 clamp(2rem,4.5vw,3.1rem)/1.05 var(--serif);margin:3px 0 0;}
@@ -18,7 +17,9 @@ dialog.record-dialog:has(form) {
 .record-close {display:grid;place-items:center;border:1px solid #ffffff50;border-radius:50%;width:44px;height:44px;background:transparent;color:#fff6dd;}
 .record-fields {overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 16px;padding:22px 26px;scroll-padding:16px;}
 .record-fields label {min-width:0;margin:0;display:grid;gap:6px;}
-.record-wide {grid-column:1/-1;}
+.record-wide {grid-column:1/-1;min-width:0;}
+.record-hint {margin:8px 0 0;font-size:.9rem;}
+.record-hint a {color:var(--binding,#315442);text-decoration:underline;font-weight:700;}
 .record-fields label>span {display:flex;align-items:baseline;gap:8px;font-weight:700;}
 .record-fields label small {font-size:.78rem;font-weight:400;color:#65695f;}
 .record-fields :is(input,select,textarea) {box-sizing:border-box;width:100%;min-width:0;min-height:46px;padding:10px;color:#223b30;background:#fffefb;border:1px solid #bcbfaa;border-radius:5px;font:400 1rem/1.4 var(--sans);}
@@ -29,17 +30,144 @@ dialog.record-dialog:has(form) {
 .record-actions button {min-height:44px;padding-inline:18px;}
 .record-actions .primary {background:var(--binding,#315442);color:#fff6e4;border-color:var(--binding,#315442);}
 .record-error {margin:0;padding:8px 24px;color:#842e26;max-height:16dvh;overflow:auto;}
-@media(max-width:600px){
-  dialog.record-dialog:has(form){width:100%;max-height:calc(100dvh - 10px);margin:auto auto 0;border-radius:14px 14px 0 0;}
-  .record-heading {padding:16px 18px;gap:8px;}.record-stamp{width:36px;height:36px;}
-  .record-fields {grid-template-columns:minmax(0,1fr);padding:18px;gap:13px;}
-  .record-form .record-actions {padding:12px 18px max(12px,env(safe-area-inset-bottom));}
-  .record-actions button {flex:1;}
-}
 @media(max-height:440px){.record-heading{padding:6px 16px;}.record-heading p,.record-stamp{display:none;}.record-heading h2{font-size:1.8rem;}.record-form .record-actions{padding-block:5px;}}
+
+.record-dialog[data-register="fees"] {--binding:#284655;}
+.record-dialog[data-register="classes"] {--binding:#184638;}
+.record-dialog[data-register="tasks"] {--binding:#494e32;}
+.record-dialog::backdrop {background:radial-gradient(ellipse at center,#10271fa8,#071d18e6);}
+.record-heading {
+  background-image:linear-gradient(112deg,#0003,transparent 54%,#efd59b16 75%,#0002);
+}
+.record-heading::before {
+  content:'';position:absolute;pointer-events:none;inset:6px 6px -2px;
+  border:1px solid #f1d29945;border-radius:6px 6px 0 0;
+}
+.record-heading>div,.record-close {position:relative;z-index:1;}
+.record-close {background:#15251e44;}
+.record-stamp {
+  position:relative;flex:none;transform:none;border-color:#ffe6af;
+  background:linear-gradient(135deg,#bc9156,#ffe6ae 44%,#c69b5c);
+  color:var(--binding,#315442);box-shadow:0 3px #956935,0 6px 10px #0003;
+}
+.record-stamp .record-rosette {
+  position:absolute;pointer-events:none;width:192px;height:192px;
+  color:var(--foil);opacity:.36;z-index:-1;
+}
+.record-fields {
+  background:linear-gradient(90deg,#e8dcc5,transparent 12px),#fffcf3;
+  border-left:4px solid var(--binding,#315442);scrollbar-color:#c2b69a transparent;
+}
+.record-fields label>span {font-size:.9rem;color:var(--binding,#315442);}
+.record-fields label>span::before {
+  content:'';width:6px;height:6px;align-self:center;background:#bc995d;transform:rotate(45deg);
+}
+.record-fields label:focus-within>span::before {background:currentColor;transform:rotate(135deg) scale(1.35);}
+.record-fields :is(input,select,textarea) {box-shadow:inset 0 2px 3px #47331609;}
+.record-fields :is(input,select,textarea):focus {outline:2px solid var(--binding,#315442);outline-offset:1px;background:white;}
+.record-fields :user-invalid {border-color:#a03928;}
+.record-actions .primary {box-shadow:0 3px #16271f;background-image:linear-gradient(#ffffff12,transparent);}
 @media(prefers-reduced-motion:no-preference){
-  dialog.record-dialog[open]{animation:register-open .29s cubic-bezier(.2,.8,.25,1);transform-origin:50% 85%;}
-  .record-dialog[open] .record-stamp {animation:form-imprint .38s ease-out;}
-  @keyframes register-open {from{transform:perspective(900px) translateY(10px) rotateX(5deg);}to{transform:none;}}
-  @keyframes form-imprint {from{transform:perspective(240px) rotateY(-28deg) rotate(-12deg);}to{transform:rotate(-7deg);}}
+  .record-dialog[open] {
+    --reveal:420ms;--lift:18px;--pitch:10deg;--yaw:-3deg;
+    animation:folio-open var(--reveal) var(--ease);transform-origin:50% 80%;
+  }
+  .record-dialog[open][data-mode="edit"] {--yaw:3deg;}
+  .record-dialog[open]::backdrop {animation:folio-dim .24s ease-out;}
+  .record-dialog[open] .record-rosette {animation:folio-wheel .6s var(--ease);}
+  .record-dialog[open] .record-stamp>svg:last-child {animation:folio-seal var(--reveal) .05s backwards var(--ease);}
+  .record-dialog[open] .record-heading>div {animation:folio-type var(--reveal) var(--ease);}
+  .record-fields label>span::before {transition:transform .22s ease-out;}
+  .record-actions .primary {transition:transform .15s ease;}
+  .record-actions .primary:active {transform:translateY(2px);}
+  @keyframes folio-open {from{transform:perspective(960px) translateY(var(--lift)) rotateX(var(--pitch)) rotateY(var(--yaw)) scale(.97);}}
+  @keyframes folio-dim {from{opacity:0;}}
+  @keyframes folio-wheel {from{transform:rotate(-26deg) scale(.75);opacity:0;}}
+  @keyframes folio-seal {from{transform:perspective(220px) rotateY(-65deg) scale(.8);}}
+  @keyframes folio-type {from{transform:translateY(7px);opacity:.45;}}
+}
+
+/* Phone sheets use a fixed title and action row around a scrolling field list. */
+@media (max-width:760px), (max-width:960px) and (max-height:480px) and (pointer:coarse) {
+  html:has(.record-dialog[open]) {overflow:hidden;}
+  .shell dialog.record-dialog:has(form) {
+    --mobile-sheet:1;
+    --accent:var(--binding,#24513f);
+    --edge:clamp(14px,4.5vw,22px);
+    position:fixed;inset:auto 0 var(--sheet-bottom,0px);margin:0 auto;
+    width:min(100%,560px);max-height:calc(min(100dvh,var(--sheet-height,100dvh)) - 12px);
+    border:0;border-radius:22px 22px 0 0;background:#faf9f4;box-shadow:0 -8px 32px #0a211c26;
+    animation:none;
+  }
+  .shell .record-dialog[open]::backdrop {background:#0c211cca;animation:none;}
+  .shell .record-dialog[data-leaving] .record-form {pointer-events:none;}
+  .shell .record-heading {
+    gap:10px;padding:18px var(--edge) 10px;color:var(--accent);background:#fffdf8;
+    border-bottom:1px solid #e4e1d7;touch-action:none;user-select:none;cursor:grab;
+  }
+  .shell .record-heading:active {cursor:grabbing;}
+  .shell .record-heading::before {
+    inset:7px auto auto calc(50% - 18px);width:36px;height:4px;
+    background:#d1d2c9;border-radius:8px;border:0;
+  }
+  .shell .record-heading>div,.shell .record-stamp>svg:last-child {animation:none;}
+  .shell .record-heading p,.shell .record-rosette {display:none;}
+  .shell .record-heading h2 {font:600 1.55rem/1.08 var(--serif);letter-spacing:-.035em;margin:0;}
+  .shell .record-stamp {
+    display:grid;order:-1;width:34px;height:34px;border-radius:10px;
+    border:0;background:var(--accent);color:#ffedc4;box-shadow:none;
+  }
+  .shell .record-stamp>svg:last-child {width:19px;height:19px;stroke-width:1.7;}
+  .shell .record-close {
+    width:38px;height:38px;min-height:38px;border:0;color:#485249;
+    background:#eeefe9;padding:0;margin-right:-3px;
+  }
+  .shell .record-fields {
+    min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+    padding:12px var(--edge) 14px;background:none;border:0;scroll-padding-block:10px;
+  }
+  .shell .record-fields label {align-content:start;gap:4px;}
+  .shell .record-fields label>span,.shell .loan-field legend {
+    font:600 .84rem/1.18 var(--sans);letter-spacing:.005em;color:#34473e;
+  }
+  .shell .record-fields label>span::before {display:none;}
+  .shell .record-fields label small {font-size:.74rem;color:#6e746e;margin-left:auto;}
+  .shell .record-fields :is(input,select,textarea) {
+    min-width:0;max-width:100%;min-height:40px;line-height:1.25;font-size:16px;
+    border-radius:9px;border:1px solid #cdd2c8;padding:7px 10px;background:#fff;box-shadow:none;
+  }
+  .shell .record-fields :is(input,select,textarea):focus {outline:2px solid var(--accent);outline-offset:0;}
+  .shell .record-fields :user-invalid {border-color:#a03928;}
+  .shell .record-fields textarea {min-height:72px;}
+  .shell .record-fields .record-hint {font-size:.84rem;line-height:1.3;}
+  .shell .record-error {padding:6px var(--edge);font-size:.86rem;}
+  .shell .record-form .record-actions {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:10px;
+    padding:10px var(--edge) max(12px,env(safe-area-inset-bottom));
+    background:#fffdf8;border-top:1px solid #e4e1d7;
+  }
+  .shell .record-actions button {
+    min-height:42px;padding:7px 8px;border:0;border-radius:11px;
+    background:#eeefe9;color:#354c41;font:600 .95rem/1.15 var(--sans);
+  }
+  .shell .record-actions .primary {background:var(--accent);color:white;box-shadow:none;}
+  .shell .record-actions .primary:disabled {opacity:.6;}
+}
+@media(max-width:369px) {
+  .shell .record-half:has(input[type=date]),.shell .record-half:has(+ .record-half input[type=date]) {grid-column:1/-1;}
+  .shell .record-fields :is(input[type=time],select) {padding-inline:5px;}
+}
+@media(max-width:760px) and (max-height:440px), (max-width:960px) and (max-height:480px) and (pointer:coarse) {
+  .shell .record-heading {padding-block:12px 5px;}
+  .shell .record-heading::before {top:5px;}
+  .shell .record-heading h2 {font-size:1.35rem;}
+  .shell .record-form .record-actions {padding-block:6px max(6px,env(safe-area-inset-bottom));}
+  .shell .record-actions button {min-height:38px;}
+}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference),
+      (max-width:960px) and (max-height:480px) and (pointer:coarse) and (prefers-reduced-motion:no-preference) {
+  .shell dialog.record-dialog[open]:has(form) {animation:sheet-rise .31s cubic-bezier(.18,.8,.22,1);}
+  .shell .record-dialog[open]::backdrop {animation:folio-dim .22s ease-out;transition:opacity .17s ease;}
+  .shell .record-dialog[data-leaving]::backdrop {opacity:0;}
+  @keyframes sheet-rise {from{transform:translateY(100%);}}
 }

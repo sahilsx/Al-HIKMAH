@@ -1,0 +1,275 @@
+/* Keep the register controls consistent with the mobile library. */
+@media (max-width:740px) {
+  .shell .content {padding:14px clamp(13px,4vw,22px) 24px;}
+  .shell .content .section-intro {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;align-items:center;
+    min-height:0;padding:17px 16px 13px;margin-bottom:17px;
+  }
+  .shell .section-intro>div:first-of-type {display:contents;}
+  .shell .section-intro .section-kicker,.shell .section-intro .register-insignia {display:none;}
+  .shell .content .section-intro h1 {grid-column:1/-1;max-width:none;margin:0;font-size:clamp(1.65rem,7.6vw,2.15rem);line-height:1.08;}
+  .shell .content .section-intro p {margin:0;font-size:.84rem;}
+  .shell .content .section-intro .primary {margin:0;min-height:36px;padding:6px 10px;gap:4px;font-size:.83rem;}
+  .shell .section-intro .primary svg {width:15px;}
+  .shell .register-tools {gap:5px;margin-bottom:4px;}
+  .shell .register-search,.shell .register-search input {min-height:38px;}
+  .shell .register-search input {padding-block:5px;font-size:1rem;}
+  .shell .tabs {gap:3px;}
+  .shell .tabs button {min-height:36px;padding:5px 9px;font-size:.87rem;}
+  .shell .tabs span {font-size:.78rem;margin-left:5px;}
+  .shell .register-tools .record-count {display:none;}
+  .shell .register-tools:has(.record-count) {margin-bottom:9px;}
+
+  /* The class day tabs stay on one line even on narrow screens. */
+  .page-classes .program-days {grid-template-columns:1.55fr repeat(7,1fr);gap:2px;margin-bottom:10px;padding-bottom:4px;}
+  .page-classes .program-days button {min-width:0;min-height:36px;padding:3px 0;font-size:clamp(.76rem,3.4vw,.86rem);}
+  .page-classes .catalogue.class-grid {gap:10px;}
+  .page-classes .catalogue.class-grid .catalogue-card {gap:4px;padding:0 12px 9px;font-size:.9rem;box-shadow:0 1px #e8dfcc;}
+  .page-classes .class-grid .class-top {margin:0 -12px 4px;padding:6px 12px;font-size:.83rem;}
+  .page-classes .class-grid .class-top time {padding:1px 6px;}
+  .page-classes .class-grid h2 {font-size:1.3rem;margin:0;}
+  .page-classes .class-grid p {font-size:.89rem;margin:0;}
+  .page-classes .class-grid small {font-size:.83rem;line-height:1.28;margin:0 0 3px;}
+  .page-classes .class-grid .class-foot {flex-direction:row;flex-wrap:wrap;padding-top:6px;gap:4px 8px;font-size:.8rem;overflow-wrap:anywhere;}
+  .page-classes .class-grid svg {width:14px;height:14px;flex:none;}
+
+  .page-students .roster-cover h1 i {display:inline;}
+  .page-students .roster-cover .primary {grid-area:2/2;}
+  .page-students .roster-tally {
+    grid-area:2/1;justify-self:start;width:auto;padding:0;box-shadow:none;background:none;
+    border:0;transform:none;color:#fff2d8;line-height:1.1;
+  }
+  .page-students .roster-tally strong,.page-students .roster-tally span {display:inline;font:400 .84rem var(--sans);}
+  .page-students .roster-tally strong {margin-right:4px;}
+  .page-students .roster-tally small {display:block;margin:0;padding:0;border:0;color:#efdbbf;font-size:.77rem;}
+  .page-students .roster-tabs button {width:35px;min-height:35px;font-size:1rem;}
+  .page-students .roster-index {gap:7px;}
+  .page-students .roster-index .address-book {padding-inline:8px;}
+  .page-students .roster-index .address-book section {grid-template-columns:22px minmax(0,1fr);gap:8px;}
+  .page-students .roster-index .address-book h2 {font-size:1.13rem;padding:8px 1px 12px;}
+  .page-students .roster-index .address-book .student-entry {min-height:64px;padding:9px 0;gap:2px 9px;grid-template-columns:28px minmax(0,1fr) 16px;}
+  .page-students .student-entry .student-monogram {width:26px;height:29px;font-size:.83rem;}
+  .page-students .student-entry strong {font-size:1.1rem;}
+  .page-students .student-entry span,.page-students .address-book .student-entry small {font-size:.81rem;line-height:1.22;}
+  .page-scholars .faculty-list {gap:9px;}
+  .page-scholars .faculty-list summary {min-height:55px;padding:9px;gap:7px;}
+  .page-scholars .faculty-list summary span {font-size:1.09rem;line-height:1.13;}
+  .page-scholars .faculty-list summary small {font-size:.78rem;}
+  .page-scholars .scholar-seal {width:30px;height:34px;}
+  .page-scholars .scholar-seal svg {width:17px;}
+  .page-scholars .faculty-schedule {margin:0 10px 4px;}
+  .page-scholars .faculty-schedule button {min-height:43px;padding:7px 2px;font-size:.9rem;overflow-wrap:anywhere;}
+  .page-scholars .faculty-schedule span {font-size:.8rem;}
+
+  .page-attendance .roll-banner {padding:10px 12px;gap:8px;align-items:center;}
+  .page-attendance .roll-calendar {width:45px;}
+  .page-attendance .roll-calendar span {font-size:.65rem;}
+  .page-attendance .roll-calendar b {font-size:1.65rem;}
+  .page-attendance .roll-banner h2 {font-size:1.4rem;}
+  .page-attendance .roll-banner small {margin:1px 0 0;font-size:.8rem;}
+  .page-attendance .roll-banner progress {flex:1 1 40px;min-width:40px;max-width:150px;margin-left:auto;}
+  .page-attendance .roll-sheet .filters {grid-template-columns:minmax(146px,1fr) minmax(0,1fr);padding:9px;gap:7px;}
+  .page-attendance .filters label {min-width:0;font-size:.81rem;gap:4px;}
+  .page-attendance .filters :is(input,select),.page-attendance .lesson select {min-width:0;min-height:39px;padding:5px;font-size:16px;}
+  .page-attendance .roll-sheet .lesson {padding:6px 10px;min-height:51px;gap:8px;}
+  .page-attendance .lesson strong {font-size:1.07rem;}
+  .page-attendance .lesson select {max-width:45%;}
+
+  .page-fees .fee-statement {margin-bottom:15px;}
+  .page-fees .fee-statement>div:not(.statement-track) {padding:8px 11px;gap:1px;font-size:.85rem;}
+  .page-fees .fee-statement .fee-balance:first-child {gap:12px;}
+  .page-fees .fee-statement .collection-ring {width:46px;}
+  .page-fees .collection-ring b {font-size:1.12rem;}
+  .page-fees .fee-statement strong {font-size:1.42rem;margin:1px 0;}
+  .page-fees .fee-statement small {font-size:.78rem;line-height:1.2;margin:0;}
+  .page-fees .tablewrap tbody tr {padding:10px 11px 5px;row-gap:2px;margin-bottom:8px;}
+  .page-fees .tablewrap tbody td {font-size:.87rem;line-height:1.22;}
+  .page-fees .tablewrap .student-name {font-size:.96rem;}
+  .page-fees .tablewrap .field-amount {font-size:1rem;}
+  .page-fees .tablewrap .edit {min-height:36px;height:36px;}
+  .page-tasks .task-book {gap:12px;}
+  .page-tasks .task-book h2 {padding:8px 12px;font-size:1.4rem;}
+  .page-tasks .task-book li {padding-inline:11px;}
+  .page-tasks .task-book li button {padding:9px 0;gap:2px 7px;font-size:.9rem;}
+  .page-tasks .task-book li time {font-size:.72rem;}
+  .page-notices .notice-archive {gap:11px;}
+  .shell .notice-slip {grid-template-columns:44px minmax(0,1fr) auto;min-height:0;}
+  .shell .notice-slip .slip-date {padding:7px 2px;}
+  .shell .slip-date b {font-size:1.7rem;}
+  .shell .notice-slip .slip-body {padding:10px 8px;gap:4px;}
+  .shell .notice-slip h2,.shell .notice-slip strong {font-size:1.14rem;}
+  .shell .notice-slip p {font-size:.9rem;line-height:1.35;}
+  .shell .notice-slip .slip-edit {min-width:36px;min-height:38px;}
+}
+
+@media (max-width:740px) {
+  .shell .academy-footer {padding:18px var(--gutter) 16px;gap:10px;}
+  .shell .footer-signature {font-size:1.65rem;gap:9px;}
+  .shell .footer-seal {width:32px;}
+  .shell .footer-directory {display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px;}
+  .shell .footer-directory a {min-height:36px;font-size:.86rem;gap:2px;border:0;}
+  .shell .footer-directory svg {width:13px;}
+  .shell .footer-credit {padding-top:9px;font-size:.76rem;line-height:1.4;}
+
+  /* Dashboard and staff workspace */
+  .shell .guest-opening {padding:20px 5vw 22px;gap:15px;}
+  .guest-opening .guest-welcome h1 {font-size:clamp(2.55rem,10.6vw,3.6rem);margin:9px 0;}
+  .guest-opening .guest-welcome p {font-size:.96rem;line-height:1.35;min-height:0;}
+  .guest-opening .guest-date,.guest-opening .agenda-imprint {font-size:.68rem;}
+  .guest-opening .guest-links {gap:12px;margin-top:12px;}
+  .guest-opening .guest-links a {min-height:38px;gap:6px;font-size:.85rem;}
+  .guest-opening .guest-links a:first-child {padding:7px 10px;}
+  .guest-opening .agenda-sheet {padding:11px 15px 8px;}
+  .guest-opening .agenda-imprint {padding-bottom:6px;}
+  .guest-opening #guest-attention {font-size:1.55rem;margin:10px 0 7px;}
+  .guest-opening .attention-links a {font-size:.92rem;min-height:39px;gap:9px;}
+  .guest-opening .attention-links strong {font-size:1.22rem;}
+  .shell .view-title h1 {font-size:clamp(2.9rem,12vw,4.3rem);}
+  .shell .viewfinder {gap:7px;}
+  .shell .lens-copy p {font-size:1.25rem;}
+  .shell .aperture {height:clamp(145px,37vw,230px);}
+  .page-overview .register-folio {margin:4px 0 18px;}
+  .page-overview .folio-cover {padding:17px 44px 17px 14px;min-height:0;}
+  .page-overview .folio-cover h2 {font-size:clamp(1.6rem,7.1vw,2.35rem);}
+  .page-overview .folio-cover h2 em {display:inline;}
+  .page-overview .folio-emblem {right:2%;top:calc(50% - 22px);transform:scale(.61);}
+  .page-overview .folio-row {padding:0 10px 11px;gap:5px;font-size:.86rem;}
+  .page-overview .folio-row b {grid-area:1/1/2/3;margin:8px 16px 0 32px;font-size:2.05rem;}
+  .page-overview .folio-row>span:nth-child(2) {grid-row:2;}
+  .page-overview .folio-tab {width:24px;height:31px;align-self:start;}
+  .page-overview .folio-row svg {width:15px;}
+  .page-overview .columns {gap:12px;}
+  .page-overview .week-instrument {gap:12px;padding:13px;}
+  .page-overview .week-instrument .dial-face {max-width:189px;}
+  .page-overview .dial-face button {width:37px;height:37px;min-height:37px;font-size:.78rem;}
+  .page-overview .dial-center strong {font-size:1.65rem;}
+  .page-overview .day-sheet h2 {margin:3px 0 7px;font-size:1.62rem;}
+  .page-overview .day-sheet .dial-lesson {font-size:.9rem;padding:8px 0;}
+  .page-overview .notice-pocket {padding:9px 11px 12px;}
+  .page-overview .pocket-head {margin-bottom:7px;}
+  .page-overview .pocket-head h2 {font-size:1.3rem;}
+  .page-overview .pocket-head a {font-size:.85rem;min-height:37px;}
+
+  /* Public access, preview and sign-in */
+  .landing .land-bar {min-height:54px;}
+  .landing .land-wordmark {font-size:1.55rem;}
+  .landing .land-hero {padding:23px 5vw;gap:13px;}
+  .landing .land-intro h1 {font-size:clamp(2.55rem,10.8vw,3.9rem);margin:12px 0;}
+  .landing .land-intro>p {font-size:.96rem;line-height:1.4;}
+  .landing .land-intro form small {margin-top:8px;line-height:1.3;}
+  .landing .land-actions {margin-top:14px;}
+  .landing .land-actions button,.landing .access-pass button {padding:7px 11px;min-height:40px;font-size:.89rem;gap:6px;}
+  .landing .land-fields {gap:8px;margin-top:12px;}
+  .landing .land-fields label {font-size:.86rem;}
+  .landing .land-fields input {min-height:40px;font-size:16px;}
+  .landing .book-scene {height:248px;}
+  .landing .book-model {width:146px;}
+  .landing .book-frame strong {font-size:1.5rem;}
+  .landing .cover-seal svg {width:23px;height:23px;}
+  .landing .volume-controls button {min-height:36px;font-size:.87rem;padding:5px 10px;}
+  .landing .volume-caption {font-size:.85rem;line-height:1.3;margin-top:8px;min-height:0;}
+  .landing .land-tools,.landing .register-preview,.landing .access-shelf {padding:24px 5vw;}
+  .landing main h2 {font-size:clamp(1.88rem,8vw,2.6rem);margin:0;}
+  .landing .land-tools>div,.landing .access-passes {gap:12px;margin-top:16px;}
+  .landing .land-tools article {display:grid;grid-template-columns:29% minmax(0,1fr);align-items:center;gap:13px;}
+  .landing .land-tools .tool-illustration {height:94px;grid-template-columns:100%;grid-template-rows:100%;}
+  .landing .tool-illustration .art-object {scale:.54;}
+  .landing .tool-description {padding:0;}
+  .landing .tool-description>svg {display:none;}
+  .landing .tool-description h3,.landing .access-pass h3,.landing .folio-page h3 {font-size:1.3rem;margin:0 0 5px;}
+  .landing .land-tools article p,.landing .access-pass p,.landing .preview-copy p {font-size:.91rem;line-height:1.38;}
+  .landing .register-preview {gap:12px;}
+  .landing .preview-copy h2 br {display:none;}
+  .landing .preview-copy h2 i::before {content:' ';}
+  .landing .preview-copy p,.landing .day-options {margin:10px 0 0;}
+  .landing .day-options button {font-size:.86rem;min-height:38px;padding:4px 3px;}
+  .landing .folio-mat,.landing .desk-folio {padding:12px;}
+  .landing .folio-page h3 {margin-top:12px;}
+  .landing .folio-page label {min-height:38px;font-size:.9rem;}
+  .landing .access-pass {padding:16px;}
+  .landing .access-pass>svg {width:21px;height:21px;margin-bottom:9px;}
+  .landing .access-pass p {margin-bottom:12px;}
+  .landing .landing-footer {padding:18px 5vw;gap:9px;}
+}
+@media (min-width:470px) and (max-width:740px) {
+  .page-overview .week-instrument {grid-template-columns:190px minmax(0,1fr);}
+}
+
+/* The full desktop index doubles as a shorter, modal More sheet on phones. */
+.phone-session,.phone-index-title,.phone-index-icon,.phone-chevron,.phone-exit-icon {display:none;}
+@media (max-width:760px), (max-width:960px) and (max-height:480px) and (pointer:coarse) {
+  :root {--tab-height:64px;--tab-inset:calc(var(--tab-height) + env(safe-area-inset-bottom,0px));}
+  html:has(.phone-nav) {scroll-padding-bottom:calc(var(--tab-inset) + 10px);}
+  html:has(.atlas-index[open]) {overflow:hidden;}
+  .shell {padding-bottom:var(--tab-inset);}
+  .shell .atlas-bar {height:54px;}
+  .shell .index-toggle,.shell .atlas-shortcuts,.desktop-index-title,.shell .index-proof {display:none;}
+  .shell .index-layout {display:block;}
+  .phone-session {
+    display:inline-flex;align-items:center;gap:5px;margin-left:auto;
+    padding:4px 10px;color:#f3dfb9;border:1px solid #e8ce9d42;border-radius:30px;
+    font:600 .78rem/1.4 var(--sans);background:#ffffff08;
+  }
+  .phone-nav {
+    position:fixed;inset:auto 0 0;z-index:10;height:var(--tab-inset);
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;
+    background:#fffdf7;border-top:1px solid #dcd8ca;box-shadow:0 -5px 18px #132e2610;
+    padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left));
+    overflow:visible;view-transition-name:workspace-tabs;
+  }
+  .phone-nav :is(a,button) {
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:3px;min-width:0;padding:0;margin:0;border:0;border-radius:0;
+    color:#59665e;background:transparent;font:600 clamp(.69rem,3vw,.78rem)/1.2 var(--sans);
+    outline-offset:-3px;
+  }
+  .phone-nav a:is([aria-current],:hover) {background:transparent;}
+  .phone-nav a[aria-current]::before,.shell .atlas-index nav a[aria-current]::before {display:none;}
+  .phone-nav span {display:grid;place-items:center;width:min(46px,90%);height:30px;border-radius:20px;}
+  .phone-nav svg {color:inherit;stroke-width:1.8;}
+  .phone-nav :is(a[aria-current],button[data-active=true],button[aria-expanded=true]) {color:#164636;font-weight:700;}
+  .phone-nav :is(a[aria-current],button[data-active=true],button[aria-expanded=true]) span {background:#1c4839;color:#fff0ca;}
+  .phone-nav a[aria-current] svg {color:inherit;}
+
+  .shell .atlas-index {
+    inset:auto 0 0;margin:0 auto;width:min(100%,540px);height:auto;max-height:calc(100dvh - 12px);
+    padding:14px 17px max(14px,env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;
+    border:0;border-radius:22px 22px 0 0;background:#fffcf4;color:#193b31;
+    box-shadow:0 -12px 50px #0b241d26;
+  }
+  .shell .atlas-index::backdrop {background:#0a201bb0;}
+  .shell .atlas-index .index-heading {padding:0 0 9px 4px;border-color:#ded9cc;}
+  .shell .atlas-index .phone-index-title {display:block;font:600 1.85rem/1.1 var(--serif);letter-spacing:-.04em;color:#17392e;}
+  .shell .atlas-index .index-heading button {display:grid;place-items:center;width:40px;height:40px;padding:0;background:#efeee4;color:inherit;border-radius:50%;}
+  .shell .index-heading button svg {width:19px;}
+  .shell .atlas-index .index-layout nav {padding:6px 0;overflow:visible;}
+  .shell .atlas-index nav a[data-shortcut=true] {display:none;}
+  .shell .atlas-index nav a[data-shortcut=false] {
+    display:flex;align-items:center;gap:12px;min-height:53px;padding:7px 9px;margin:2px 0;
+    font:600 1rem/1.2 var(--sans);color:#203e32;border:0;border-radius:11px;
+  }
+  .phone-index-icon {display:grid;place-items:center;width:35px;height:35px;border-radius:10px;background:#e7ede2;color:#315440;}
+  .phone-chevron {display:block;margin-left:auto;color:#718177;}
+  .shell .atlas-index nav a[aria-current],.shell .atlas-index nav a:active {background:#e8eddf;}
+  .shell .atlas-index nav a[aria-current] .phone-chevron {color:#315440;}
+  .shell .atlas-index nav a[aria-current] .phone-index-icon {background:#204a3c;}
+  .shell .atlas-index .exit-session {
+    display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:14px 16px 6px;
+    border:0;border-top:1px solid #ded9cc;border-radius:0;background:none;color:#874630;
+    font:600 .95rem/1.4 var(--sans);
+  }
+  .phone-exit-icon {display:block;}
+}
+@media (max-width:760px) and (max-height:450px), (max-width:960px) and (max-height:480px) and (pointer:coarse) {
+  :root {--tab-height:50px;}
+  .phone-nav :is(a,button) {gap:1px;}
+  .phone-nav span {height:25px;}
+  .shell .atlas-index .index-layout nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:760px) and (prefers-reduced-motion:no-preference),
+       (max-width:960px) and (max-height:480px) and (pointer:coarse) and (prefers-reduced-motion:no-preference) {
+  .phone-nav span {transition:transform .18s ease-out,background-color .18s ease-out,color .18s ease-out;}
+  .phone-nav :active span {transform:scale(.92);}
+  .shell .atlas-index[open] {animation:more-sheet .25s var(--ease);}
+  @keyframes more-sheet {from{transform:translateY(55px);opacity:.5;}}
+}
