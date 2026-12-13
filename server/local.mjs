@@ -5,7 +5,7 @@ import {mkdirSync,readFileSync,existsSync,createReadStream} from 'node:fs';
 import {resolve,sep,extname} from 'node:path';
 import {atlasStore} from './mongo-store.mjs';
 import {sqlStore} from './sql-store.mjs';
-import {academyApi} from './api.mjs';
+import {workspaceApi} from './access.mjs';
 
 function localStore(){
 const folder=process.env.ACADEMY_DATA_DIR || '.academy-data';
@@ -19,9 +19,9 @@ const db={prepare(query){
   const bind=(...args)=>({first:()=>stmt.get(...args),run:()=>({meta:stmt.run(...args)}),all:()=>({results:stmt.all(...args)})});
   return {...bind(),bind};
 }};
-return sqlStore(db);
+return scope=>sqlStore(db,scope);
 }
-const getStore=process.env.MONGODB_URI ? atlasStore : (()=>{const store=localStore();return ()=>store;})();
+const getStore=process.env.MONGODB_URI ? atlasStore : localStore();
 const root=resolve('build'),port=Number(process.env.PORT||4173);
 const origin='http://127.0.0.1:'+port;
 http.createServer(async(req,res)=>{
@@ -32,7 +32,7 @@ http.createServer(async(req,res)=>{
       const opts={method:req.method,headers:req.headers};
       if(!['HEAD','GET'].includes(req.method)){opts.body=req;opts.duplex='half';}
       const request=new Request('http://'+req.headers.host+url.pathname,opts);
-      const response=await academyApi(request,await getStore());
+      const response=await workspaceApi(request,process.env.ACADEMY_ADMIN_PASSWORD,getStore);
       res.writeHead(response.status,Object.fromEntries(response.headers)).end(await response.text());return;
     }
     const file=resolve(root,'.'+(url.pathname==='/'?'/index.html':url.pathname));

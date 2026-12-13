@@ -1,15 +1,15 @@
 import signatures from './legacySignatures.json';
 
-export async function loadAcademy() {
-  const response = await fetch('/api/academy', { cache: 'no-store', headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error('Academy records could not be loaded. Please retry.');
+export async function loadAcademy(authorization) {
+  const response = await fetch('/api/academy', { cache: 'no-store', headers: { Authorization:authorization, Accept: 'application/json' } });
+  if (!response.ok) throw new Error((await response.json()).error || 'Could not load academy records.');
   return response.json();
 }
 
-export async function storeRecord(kind, record, revision = 0) {
+export async function storeRecord(authorization,kind, record, revision = 0) {
   const response = await fetch('/api/academy', {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { Authorization:authorization, 'Content-Type': 'application/json' },
     body: JSON.stringify({ kind, record, revision })
   });
   const result = await response.json();
@@ -18,7 +18,7 @@ export async function storeRecord(kind, record, revision = 0) {
 }
 
 const legacyKey = 'al-hikmah-academy-v1';
-export async function importLegacyRecords() {
+export async function importLegacyRecords(authorization) {
   const source = localStorage.getItem(legacyKey);
   if (!source) return;
   const old = JSON.parse(source);
@@ -31,12 +31,12 @@ export async function importLegacyRecords() {
         const digest = await crypto.subtle.digest('SHA-256', bytes);
         if (Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('') === signature) continue;
       }
-      await storeRecord(kind, { ...record, id: String(record.id) });
+      await storeRecord(authorization,kind, { ...record, id: String(record.id) });
     }
   }
   for (const [date, entries] of Object.entries(old.attendance || {})) {
     for (const [studentId, status] of Object.entries(entries)) {
-      if (status) await storeRecord('attendance', { date, studentId, status });
+      if (status) await storeRecord(authorization,'attendance', { date, studentId, status });
     }
   }
   // Remove the old copy only after the server has acknowledged every record.

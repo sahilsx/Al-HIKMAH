@@ -1,6 +1,6 @@
 # Al-Hikmah Darasgah
 
-The academy dashboard manages classes, students, attendance, fees, books, notices and tasks. The scholar directory, timetable and overview are calculated from saved records. New databases start empty. Add a class first, then enroll students.
+The academy dashboard manages classes, students, attendance, fees, books, notices and tasks. The scholar directory, timetable and overview are calculated from saved records. Guest workspaces start with editable fictional demo records. A new staff database starts empty. Add a class first, then enroll students.
 
 ## Run locally
 
@@ -17,10 +17,10 @@ The previous version stored records in the browser. Opening the updated website 
 Choose an Atlas **Free (M0)** cluster. Give the app database user read/write access to the `darasgah` database and configure Atlas network access for the host running the API. Set these server-side environment variables in the Vercel project before deploying this repository:
 
 - `MONGODB_URI` — the Atlas driver connection string with the database user's URL-encoded credentials.
-- `ACADEMY_ADMIN_PASSWORD` — a strong, unique staff password. The API requires HTTP Basic authentication with username `admin` over HTTPS.
+- `ACADEMY_ADMIN_PASSWORD` — a strong, unique staff password. Staff sign in through the website with username `admin` over HTTPS. Guest access works independently of this password.
 - `MONGODB_DB` — optional database name, defaults to `darasgah`.
 
-Vercel serves the React build and runs `api/academy.mjs` as a Node function. All academy records share the `academy_records` collection. For local Atlas development, set `MONGODB_URI` in the ignored `.env.local` and run `npm start`. The local server binds to loopback.
+Vercel serves the React build and runs `api/academy.mjs` as a Node function. Staff records use the existing `academy_records` collection. Guest records use `guest_records` and are scoped to a random private key retained in the guest’s browser. Clearing site data removes access to that guest workspace. For local Atlas development, set `MONGODB_URI` in the ignored `.env.local` and run `npm start`. The local server binds to loopback.
 
 ### Migrate existing records
 

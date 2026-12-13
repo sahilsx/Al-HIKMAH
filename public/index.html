@@ -5,16 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#172519" />
     <meta name="description" content="The Al-Hikmah Darasgah academy workspace for Islamic studies, teaching schedules, enrollment and library records." />
-    <script>
-      if (!location.hash || location.hash === '#overview') {
-        const photo = document.createElement('link');
-        photo.rel = 'preload';
-        photo.as = 'image';
-        photo.imageSrcset = '/photography/jamia-pillars-small.webp 540w, /photography/jamia-pillars.webp 900w';
-        photo.imageSizes = '(max-width:640px) 100vw, 75vw';
-        document.head.appendChild(photo);
-      }
-    </script>
+    <link rel="preload" href="%PUBLIC_URL%/type/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="%PUBLIC_URL%/type/fonts.css" />
     <title>Al-Hikmah Darasgah | Academy workspace</title>
   </head>

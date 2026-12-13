@@ -1,0 +1,83 @@
+.page-scholars {--cover:#394c3b;--ruling:#b7ce9c;}
+.page-fees {--cover:#214a42;--ruling:#b6ceab;}
+.page-tasks {--cover:#665039;--ruling:#e1c494;}
+.page-books {--cover:#433d50;--ruling:#cec1d9;}
+.page-notices {--cover:#704734;--ruling:#ebc49e;}
+.page-attendance {--cover:#344b56;--ruling:#b5cbd0;}
+.section-intro:has(.register-insignia) {
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:end;
+  padding:clamp(26px,3.9vw,64px);min-height:clamp(178px,17vw,248px);
+  color:#fff7e4;background:var(--cover);border:0;border-bottom:4px double var(--ruling);border-radius:5px 16px 5px 5px;
+}
+.section-intro:has(.register-insignia)::before {
+  content:'';position:absolute;z-index:-1;right:-10%;bottom:-110px;width:57%;height:230px;border-radius:50%;border:1px solid var(--ruling);
+  box-shadow:0 0 0 10px var(--cover),0 0 0 11px var(--ruling),0 0 0 23px var(--cover),0 0 0 24px var(--ruling);opacity:.25;
+}
+.section-intro:has(.register-insignia) h1 {color:inherit;font-size:clamp(2.9rem,6.1vw,6.3rem);line-height:1;}
+.section-intro:has(.register-insignia) .section-kicker {color:#f1d6aa;}
+.section-intro:has(.register-insignia) p {color:#eee7d4;}
+.section-intro:has(.register-insignia) .primary {color:#283c2e;background:#f4dfb7;border-color:#f4dfb7;}
+.register-insignia {display:grid;place-items:center;position:absolute;right:clamp(30px,4vw,72px);top:18px;width:62px;height:62px;border:3px double var(--ruling);border-radius:50%;color:var(--ruling);transform:rotate(6deg);pointer-events:none;}
+.page-scholars .faculty-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px;}
+.faculty-list details {background:#fffaf0;border:1px solid #cecbb9;border-radius:5px 12px 5px 5px;overflow:hidden;}
+.faculty-list details summary {padding:18px;min-height:76px;gap:12px;}
+.scholar-seal {display:grid;place-items:center;flex:none;width:38px;height:44px;background:#e4eadb;color:#416044;border-radius:50% 50% 4px 4px;}
+.faculty-list summary span {overflow-wrap:anywhere;font-size:clamp(1.3rem,2vw,2rem);}
+.faculty-list summary small {flex:none;}
+.faculty-list .faculty-schedule {margin:0 18px 10px;border-top:1px solid #cccab7;}
+.faculty-list .faculty-schedule button {min-height:48px;gap:6px;}
+.page-tasks .task-book {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px;}
+.page-tasks .task-book section {display:block;padding:0;border:1px solid #d8ceb9;background:#fffaf0;border-radius:8px;overflow:hidden;}
+.page-tasks .task-book h2 {padding:15px 20px;background:#ecdfc5;color:#674c29;border-bottom:1px dashed #bcae94;font-size:2rem;}
+.page-tasks .task-book [data-status="Complete"] h2 {background:#e1eadc;color:#416045;}
+.page-tasks .task-book li {padding-inline:16px;}
+.page-tasks .task-book button {display:grid;grid-template-columns:20px minmax(0,1fr);gap:4px 12px;padding:14px 0;align-items:center;}
+.page-tasks .task-mark {grid-row:1/3;border-radius:3px;}.page-tasks .task-book time {grid-column:2;color:#68634f;font:.78rem var(--mono);}
+.page-books .bookcase {display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:24px 18px;overflow:visible;align-items:start;}
+.page-books .bookcase .catalogue-card {min-width:0;overflow-wrap:anywhere;}
+.page-books .book-jacket {background:linear-gradient(90deg,#ffffff17,transparent 7%,#0002 8%,transparent 11%),#314a3e;box-shadow:2px 3px #d6ccb1,4px 5px #b5a78e;border-radius:2px 6px 5px 2px;transform-origin:left;}
+.page-books .catalogue-card:nth-child(3n+2) .book-jacket {background-color:#654638;filter:none;}
+.page-books .catalogue-card:nth-child(3n) .book-jacket {background-color:#484557;filter:none;}
+.page-books .jacket-caption {align-items:start;border-bottom:2px solid #c4b99f;padding-bottom:10px;}
+.page-fees .account-summary {box-shadow:0 3px #ded9c7;border-radius:6px 12px 5px 5px;}
+.page-fees .fee-balance {border-left:5px double #c9b584;}
+.page-fees .tablewrap th {border-bottom:3px double #bdb9a6;}
+.page-notices .notice-archive {gap:22px;}
+.page-notices .full-slip {box-shadow:1px 3px #e6dfcd;transform-origin:left center;}
+.page-attendance .panel {border:1px solid #d2cebf;background:#fffcf3;border-radius:8px;overflow:hidden;}
+.page-attendance .filters {padding:18px;margin:0;background:#e1e7e5;border-bottom:1px solid #bbc7c1;}
+.page-attendance .lesson {padding:12px 18px;min-height:64px;border-left:4px solid transparent;}
+.page-attendance .lesson:nth-child(even){background:#f4f2e9;}
+.page-attendance .lesson[data-mark="Present"] {border-left-color:#588067;}
+.page-attendance .lesson[data-mark="Absent"] {border-left-color:#a66752;}
+.page-attendance .lesson[data-mark="Excused"] {border-left-color:#96835c;}
+.page-attendance .lesson strong {font:600 1.25rem/1.2 var(--serif);}
+.page-attendance .lesson select {min-height:44px;}
+@media(max-width:740px){
+  .section-intro:has(.register-insignia){padding:22px 18px;align-items:start;flex-direction:column;}
+  .section-intro:has(.register-insignia) h1 {max-width:12ch;font-size:clamp(2.5rem,9vw,4rem);}
+  .section-intro:has(.register-insignia)>div {padding-right:42px;}
+  .register-insignia {right:12px;top:14px;width:40px;height:40px;}
+  .register-insignia svg {width:25px;height:25px;}
+  .page-scholars .faculty-list,.page-tasks .task-book {grid-template-columns:minmax(0,1fr);}
+  .faculty-list details summary {padding:12px;gap:8px;}
+  .page-books .bookcase {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;}
+  .page-fees tbody tr {box-shadow:0 2px #e7e1d3;}
+  .page-attendance .lesson {padding-inline:10px;}
+}
+@media(prefers-reduced-motion:no-preference){
+  .register-insignia {animation:seal-press .45s ease-out;}
+  @keyframes seal-press {from{transform:perspective(380px) rotateY(-35deg) rotate(12deg) scale(1.08);}to{transform:perspective(380px) rotateY(0) rotate(6deg);}}
+  .page-books .book-jacket,.page-notices .full-slip .slip-date,.page-tasks .task-mark,.page-fees .collection-ring,.scholar-seal,.page-attendance .lesson strong {transition:transform .22s ease-out;}
+  .faculty-list details[open] .scholar-seal {transform:perspective(240px) rotateY(-16deg);}
+  .page-attendance .lesson:focus-within strong {transform:perspective(320px) translateX(3px) rotateY(-4deg);}
+  .page-tasks .task-book button:is(:active,:focus-visible) .task-mark {transform:perspective(160px) rotateY(18deg);}
+  .page-books .catalogue-card:is(:active,:focus-visible) .book-jacket {transform:perspective(650px) rotateY(-7deg);}
+  .page-notices .full-slip:focus-within .slip-date {transform:perspective(300px) rotateY(8deg);}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .page-books .catalogue-card:hover .book-jacket {transform:perspective(750px) rotateY(-9deg);translate:0 -2px;}
+  .page-fees .fee-balance:hover .collection-ring {transform:perspective(320px) rotateY(-12deg);}
+  .page-tasks .task-book button:hover .task-mark {transform:perspective(180px) rotateY(-18deg);}
+  .page-notices .full-slip:hover .slip-date {transform:perspective(280px) rotateY(9deg);}
+}

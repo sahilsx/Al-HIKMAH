@@ -1,0 +1,46 @@
+/* The programme is ordered by teaching day, with a tab for each weekday. */
+.page-classes .intro-classes {border-radius:2px 18px 3px 3px;border-left:7px double #abbda3;}
+.program-days {display:flex;align-items:stretch;flex-wrap:wrap;gap:4px;border-bottom:3px double #abb79f;margin-bottom:20px;padding-bottom:5px;}
+.program-days button {flex:1;min-width:44px;min-height:46px;padding:6px 7px;border:1px solid #c9cebc;border-bottom:0;border-radius:7px 7px 0 0;background:#ebece0;color:#3a523c;font-size:.92rem;transform-origin:bottom;}
+.program-days button[aria-pressed=true]{color:#fff9e9;background:#345941;border-color:#345941;}
+.page-classes .class-grid .catalogue-card {border-left:5px double #9cae92;}
+.page-classes .class-grid .class-top time {border:1px solid currentColor;border-radius:20px;padding:3px 8px;}
+/* The attendance sheet keeps the date and completion visible together. */
+.page-attendance .intro-attendance {background:#2b444c;border-radius:16px 3px 3px 3px;}
+.roll-banner {display:flex;align-items:center;gap:18px;padding:22px clamp(14px,3vw,36px);background:#e4e9e8;color:#253e45;}
+.roll-calendar {flex:none;text-align:center;width:66px;overflow:hidden;border:1px solid #afbebd;border-radius:5px;background:#fffcf3;box-shadow:1px 3px #c4ceca;transform-origin:top;}
+.roll-calendar span,.roll-calendar b {display:block;}
+.roll-calendar span {background:#415b64;color:#fff8e9;font:.73rem/1.8 var(--mono);text-transform:uppercase;}
+.roll-calendar b {font:600 2.4rem/1.1 var(--serif);}
+.roll-banner h2 {margin:0;font:600 clamp(1.9rem,3vw,3.4rem)/1 var(--serif);}
+.roll-banner small {margin-top:4px;color:#425751;}
+.roll-banner progress {margin-left:auto;width:clamp(70px,17vw,210px);height:8px;accent-color:#426557;}
+.page-attendance .roll-sheet .filters {padding-inline:clamp(14px,3vw,36px);background:#f2f1e9;}
+.page-attendance .roll-sheet .lesson {padding-inline:clamp(14px,3vw,36px);border-bottom-style:dotted;}
+/* A detachable statement with a collection line running along its edge. */
+.page-fees .intro-fees {border-left:6px double #d9c292;background:#233e36;}
+.page-fees .fee-statement {position:relative;border-radius:3px 12px 4px 4px;border:1px solid #cfc6af;padding-bottom:7px;background:#f7eedc;box-shadow:1px 3px #e2d7c0,2px 5px #bcb5a2;}
+.page-fees .fee-statement .fee-balance {background:#294c3d;}
+.page-fees .fee-statement .fee-collected,.page-fees .fee-statement .fee-outstanding {border-left:1px dashed #b7ad94;background:#fff9e9;}
+.page-fees .fee-statement .fee-outstanding {background:#f6ecd9;}
+.page-fees .fee-statement .statement-track {position:absolute;inset:auto 0 0;height:7px;padding:0;border:0;background:#dac7a6;}
+.statement-track i {display:block;height:100%;background:#557059;transform-origin:left;}
+@media(max-width:740px){
+  .program-days {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;}
+  .program-days button{border:1px solid #c9cebc;border-radius:5px;}
+  .roll-banner {gap:12px;flex-wrap:wrap;}
+  .roll-banner progress {flex-basis:100%;margin-left:0;}
+  .page-fees .fee-statement .fee-collected {border-left:0;}
+}
+@media(prefers-reduced-motion:no-preference){
+  .roll-calendar {animation:calendar-turn .42s ease-out;}
+  .statement-track i {animation:statement-post .6s cubic-bezier(.2,.8,.25,1);}
+  .program-days button[aria-pressed=true]{animation:program-tab .27s ease-out;}
+  .page-fees .fee-statement .fee-outstanding strong {transition:transform .22s ease-out;}
+  @keyframes calendar-turn {from{transform:perspective(450px) rotateX(-18deg);}to{transform:none;}}
+  @keyframes statement-post {from{transform:scaleX(0);}to{transform:scaleX(1);}}
+  @keyframes program-tab {from{transform:perspective(220px) rotateX(14deg);}to{transform:none;}}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .page-fees .fee-outstanding:hover strong {transform:perspective(500px) rotateY(-5deg) translateX(2px);}
+}

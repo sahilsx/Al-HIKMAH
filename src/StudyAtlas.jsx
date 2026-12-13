@@ -15,7 +15,7 @@ function quantity(db,id){
 }
 function Mark(){return <span className="atlas-mark" aria-hidden="true"><BookOpen size={20} strokeWidth={1.5}/></span>}
 
-export function AtlasNavigation({nav,page,db}){
+export function AtlasNavigation({nav,page,db,leave,guest}){
  const dialog=useRef(null);
  const [preview,setPreview]=useState(page);
  const current=nav.find(([id])=>id===preview);
@@ -28,7 +28,7 @@ export function AtlasNavigation({nav,page,db}){
  <dialog className="site-index atlas-index" ref={dialog} aria-labelledby="atlas-index-heading">
  <div className="index-heading"><h2 id="atlas-index-heading">Academy index</h2><button aria-label="Close menu" onClick={()=>dialog.current.close()}><X/></button></div>
  <div className="index-layout"><div className="index-proof" aria-hidden="true"><Mark/><div key={preview}><strong>{amount??'—'}</strong><span>{unit[preview]}</span></div><p>{current?.[1]}</p></div>
- <nav aria-label="Academy pages">{nav.map(([id,label])=><a href={'#'+id} key={id} onFocus={()=>setPreview(id)} onMouseEnter={()=>setPreview(id)} onClick={()=>dialog.current.close()} aria-current={id===page?'page':undefined}>{label}</a>)}</nav></div></dialog></>;
+ <nav aria-label="Academy pages">{nav.map(([id,label])=><a href={'#'+id} key={id} onFocus={()=>setPreview(id)} onMouseEnter={()=>setPreview(id)} onClick={()=>dialog.current.close()} aria-current={id===page?'page':undefined}>{label}</a>)}</nav></div><button className="exit-session" onClick={leave}>{guest?'Leave guest workspace':'Sign out'}</button></dialog></>;
 }
 
 export function Viewfinder({db}){
@@ -59,10 +59,14 @@ export function Viewfinder({db}){
 }
 
 export function WeekInstrument({db,onEdit}){
- const [index,setIndex]=useState((new Date().getDay()+6)%7);
+ const [position,setPosition]=useState(()=>(new Date().getDay()+6)%7);
+ const index=position%days.length;
+ function selectDay(dayIndex){
+   setPosition(previous=>previous+(dayIndex-previous%days.length+days.length)%days.length);
+ }
  const rows=db.classes.filter(r=>r.day===days[index]).sort((a,b)=>a.time.localeCompare(b.time));
- return <section className="week-instrument"><div className="dial-face"><div className="dial-ring" aria-hidden="true" style={{'--angle':index*360/7+'deg'}}/>
+ return <section className="week-instrument"><div className="dial-face"><div className="dial-ring" aria-hidden="true" style={{'--angle':position*360/days.length+'deg'}}/>
  <div className="dial-center"><strong>{String(rows.length).padStart(2,'0')}</strong><span>{rows.length===1?'class':'classes'}</span></div>
- {days.map((day,i)=><button key={day} title={day} aria-pressed={i===index} style={{'--x':50+39*Math.sin(i*2*Math.PI/7)+'%','--y':50-39*Math.cos(i*2*Math.PI/7)+'%'}} onClick={()=>setIndex(i)}>{day.slice(0,3)}<span className="sr-only">{day.slice(3)}</span></button>)}</div>
+ {days.map((day,i)=><button key={day} title={day} aria-pressed={i===index} style={{'--x':50+39*Math.sin(i*2*Math.PI/7)+'%','--y':50-39*Math.cos(i*2*Math.PI/7)+'%'}} onClick={()=>selectDay(i)}>{day.slice(0,3)}<span className="sr-only">{day.slice(3)}</span></button>)}</div>
  <div className="day-sheet"><p>Weekly timetable</p><h2>{days[index]}</h2><div key={index}>{rows.map(r=><button className="dial-lesson" key={r.id} onClick={()=>onEdit('classes',r)}><time>{r.time}</time><span><strong>{r.title}</strong><small>{r.teacher} · {r.room}</small></span></button>)}{!rows.length&&<p className="empty">No classes scheduled.</p>}</div></div></section>;
 }

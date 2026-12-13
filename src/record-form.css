@@ -1,0 +1,45 @@
+dialog.record-dialog:has(form) {
+  --foil:#e7ca91;
+  width:min(560px,calc(100% - 32px));max-width:100%;max-height:calc(100dvh - 32px);
+  margin:auto;padding:0;overflow:hidden;border:1px solid #b8b19c;border-radius:10px;
+  background:#fffcf3;color:#253e32;box-shadow:0 20px 60px #142b2150;
+}
+.record-dialog[data-register="students"],.record-dialog[data-register="tasks"] {--binding:#644b37;}
+.record-dialog[data-register="books"] {--binding:#4c4357;}
+.record-dialog[data-register="notices"] {--binding:#724b39;}
+.record-dialog::backdrop {background:#10271fd4;}
+.record-form {display:flex;flex-direction:column;max-height:inherit;}
+.record-heading {position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:16px;padding:24px 26px;background:var(--binding,#315442);color:#fff6dd;border-bottom:4px double var(--foil);}
+.record-heading::before {content:'';position:absolute;z-index:-1;inset:0 0 0 45%;background:repeating-radial-gradient(ellipse at 95% 110%,transparent 0 12px,#edd4a328 13px,transparent 14px 24px);}
+.record-heading>div {flex:1;}
+.record-heading p {color:#ecd8af;font:.72rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;}
+.record-heading h2 {color:inherit;font:500 clamp(2rem,4.5vw,3.1rem)/1.05 var(--serif);margin:3px 0 0;}
+.record-stamp {display:grid;place-items:center;width:46px;height:46px;border:3px double var(--foil);border-radius:50%;color:var(--foil);transform:rotate(-7deg);}
+.record-close {display:grid;place-items:center;border:1px solid #ffffff50;border-radius:50%;width:44px;height:44px;background:transparent;color:#fff6dd;}
+.record-fields {overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 16px;padding:22px 26px;scroll-padding:16px;}
+.record-fields label {min-width:0;margin:0;display:grid;gap:6px;}
+.record-wide {grid-column:1/-1;}
+.record-fields label>span {display:flex;align-items:baseline;gap:8px;font-weight:700;}
+.record-fields label small {font-size:.78rem;font-weight:400;color:#65695f;}
+.record-fields :is(input,select,textarea) {box-sizing:border-box;width:100%;min-width:0;min-height:46px;padding:10px;color:#223b30;background:#fffefb;border:1px solid #bcbfaa;border-radius:5px;font:400 1rem/1.4 var(--sans);}
+.record-fields textarea {resize:vertical;min-height:94px;}
+.record-fields :is(input,select,textarea):focus-visible {outline:2px solid #496b54;outline-offset:1px;}
+.record-heading,.record-actions,.record-error {flex:none;}
+.record-form .record-actions {display:flex;justify-content:flex-end;gap:10px;margin:0;padding:14px 26px;background:#f1eddf;border-top:1px solid #d5cfbb;}
+.record-actions button {min-height:44px;padding-inline:18px;}
+.record-actions .primary {background:var(--binding,#315442);color:#fff6e4;border-color:var(--binding,#315442);}
+.record-error {margin:0;padding:8px 24px;color:#842e26;max-height:16dvh;overflow:auto;}
+@media(max-width:600px){
+  dialog.record-dialog:has(form){width:100%;max-height:calc(100dvh - 10px);margin:auto auto 0;border-radius:14px 14px 0 0;}
+  .record-heading {padding:16px 18px;gap:8px;}.record-stamp{width:36px;height:36px;}
+  .record-fields {grid-template-columns:minmax(0,1fr);padding:18px;gap:13px;}
+  .record-form .record-actions {padding:12px 18px max(12px,env(safe-area-inset-bottom));}
+  .record-actions button {flex:1;}
+}
+@media(max-height:440px){.record-heading{padding:6px 16px;}.record-heading p,.record-stamp{display:none;}.record-heading h2{font-size:1.8rem;}.record-form .record-actions{padding-block:5px;}}
+@media(prefers-reduced-motion:no-preference){
+  dialog.record-dialog[open]{animation:register-open .29s cubic-bezier(.2,.8,.25,1);transform-origin:50% 85%;}
+  .record-dialog[open] .record-stamp {animation:form-imprint .38s ease-out;}
+  @keyframes register-open {from{transform:perspective(900px) translateY(10px) rotateX(5deg);}to{transform:none;}}
+  @keyframes form-imprint {from{transform:perspective(240px) rotateY(-28deg) rotate(-12deg);}to{transform:rotate(-7deg);}}
+}

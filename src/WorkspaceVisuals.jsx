@@ -1,20 +1,33 @@
 import React, {useEffect, useRef} from 'react';
-import {BookOpen, CalendarDays, Clock3, GraduationCap, MapPin, Users} from 'lucide-react';
+import {steerSurface,releaseSurface} from './useSectionMotion';
+import {BookOpen, CalendarDays, Clock3, GraduationCap, MapPin, Users, Wallet, ListChecks, Megaphone, ClipboardCheck} from 'lucide-react';
 
 export function AnimatedValue({value,format=String}){
   const ref=useRef(null);
   useEffect(()=>{
     const node=ref.current;
     if(!window.requestAnimationFrame||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const start=performance.now();
+    if(!window.IntersectionObserver)return;
+    let start;
     let frame;
     function paint(now){
+      if(document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches){node.textContent=format(value);return;}
       const progress=Math.min(1,(now-start)/650);
       node.textContent=format(progress===1?value:Math.round(value*(1-Math.pow(1-progress,3))));
       if(progress<1) frame=requestAnimationFrame(paint);
     }
-    frame=requestAnimationFrame(paint);
-    return ()=>cancelAnimationFrame(frame);
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting && start===undefined){
+        start=performance.now();
+        frame=requestAnimationFrame(paint);
+      } else if(!entry.isIntersecting && start!==undefined){
+        cancelAnimationFrame(frame);
+        node.textContent=format(value);
+        observer.disconnect();
+      }
+    });
+    observer.observe(node);
+    return ()=>{observer.disconnect();cancelAnimationFrame(frame);};
   },[value,format]);
   return <><span aria-hidden="true" ref={ref}>{format(value)}</span><span className="sr-only">{format(value)}</span></>;
 }
@@ -22,14 +35,22 @@ export function AnimatedValue({value,format=String}){
 export function Masthead({title,group,page,db,children}){
   const count=page==='scholars'?new Set(db.classes.map(c=>c.teacher)).size:page==='overview'||page==='attendance'?db.students.length:db[page].length;
   const units={overview:'students enrolled',students:'student records',classes:'weekly classes',scholars:'teaching scholars',attendance:'students enrolled',books:'catalogue entries',fees:'fee entries',tasks:'assigned tasks',notices:'notices'};
+  const CoverIcon={scholars:GraduationCap,fees:Wallet,tasks:ListChecks,books:BookOpen,notices:Megaphone,attendance:ClipboardCheck}[page];
+  if(page==='students'){
+    const enrolledClasses=new Set(db.students.map(person=>person.classId).filter(Boolean)).size;
+    return <section className="section-intro intro-students roster-cover">
+      <div><span className="section-kicker">Enrollment</span><h1>Student <i>register</i></h1>{children}</div>
+      <div className="roster-tally"><strong>{count}</strong><span>{count===1?'student enrolled':'students enrolled'}</span><small>{enrolledClasses} {enrolledClasses===1?'class represented':'classes represented'}</small></div>
+    </section>;
+  }
   const Heading=page==='overview'?'h2':'h1';
-  return <section className={'section-intro intro-'+page}><div><span className="section-kicker">{group}</span><Heading>{title}</Heading><p>{count} {units[page]}</p></div>{children}</section>;
+  return <section className={'section-intro intro-'+page}>{CoverIcon&&<span className="register-insignia" aria-hidden="true"><CoverIcon size={44} strokeWidth={1}/></span>}<div><span className="section-kicker">{group}</span><Heading>{title}</Heading><p>{count} {units[page]}</p></div>{children}</section>;
 }
 
 export function Catalogue({page,rows,db,onEdit}){
   const isBook=page==='books';
   return <div className={'catalogue '+(isBook?'bookcase':'class-grid')}>{rows.map((row,index)=>
-    <button className="catalogue-card" key={row.id} onClick={()=>onEdit(page,row)} style={{'--order':Math.min(index,5),'--tone':(index%4)*23+'deg'}} aria-label={'Edit '+row.title}>
+    <button className="catalogue-card" key={row.id} onClick={()=>onEdit(page,row)} onPointerMove={isBook?undefined:steerSurface} onPointerLeave={isBook?undefined:releaseSurface} style={{'--order':Math.min(index,5),'--tone':(index%4)*23+'deg'}} aria-label={'Edit '+row.title}>
       {isBook?<><div className="book-jacket"><span className="book-border"/><BookOpen size={23}/><strong>{row.title}</strong><span>{row.author}</span></div><div className="jacket-caption"><span>{row.subject}</span><small>{row.status}</small></div></>
       :<><div className="class-top"><span><CalendarDays size={15}/>{row.day}</span><time><Clock3 size={14}/>{row.time}</time></div>
         <h2>{row.title}</h2><p><GraduationCap size={16}/>{row.teacher}</p>{row.description&&<small>{row.description}</small>}

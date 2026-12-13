@@ -1,0 +1,95 @@
+/* Two covers from the same register series. */
+:is(.page-students,.page-classes) .section-intro {
+  position:relative;isolation:isolate;overflow:hidden;align-items:end;
+  padding:clamp(22px,3.8vw,56px);border:0;border-bottom:4px double #c8ae74;border-radius:4px 14px 4px 4px;
+  background:#254c3d;color:#fff9e6;
+}
+.page-students .section-intro {background:#534031;}
+:is(.page-students,.page-classes) .section-intro::before {
+  content:'';position:absolute;z-index:-1;right:-4%;top:-94px;width:40%;min-width:180px;height:350px;opacity:.54;
+  background:repeating-radial-gradient(ellipse at 90% 0,transparent 0 13px,#e3ca9554 14px,transparent 15px 26px);
+}
+.page-students .section-intro::before {transform:rotate(-16deg);background:repeating-linear-gradient(0deg,transparent 0 14px,#d7bd8547 15px,transparent 16px 23px);}
+:is(.page-classes,.page-students) .section-intro h1 {color:inherit;font-size:clamp(3rem,6.6vw,6.4rem);line-height:.99;}
+:is(.page-classes,.page-students) .section-kicker {color:#ead09e;}
+:is(.page-classes,.page-students) .section-intro p {color:#eee6cb;}
+:is(.page-classes,.page-students) .section-intro .primary {color:#283b2b;background:#f4deb2;border-color:#ebd2a0;}
+.page-classes .catalogue.class-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;border:0;}
+.page-classes .class-grid .catalogue-card {
+  display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0;text-align:left;
+  background:#fffaf0;border:1px solid #d2cbb8;border-radius:6px 12px 5px 5px;
+  padding:0 clamp(18px,2vw,30px) 16px;box-shadow:0 3px #e8dfcc;overflow:hidden;
+}
+.page-classes .class-top {display:flex;justify-content:space-between;align-items:center;
+  margin:0 calc(-1 * clamp(18px,2vw,30px)) 6px;padding:14px clamp(18px,2vw,30px);
+  background:#e3ebdb;color:#355540;border-bottom:1px dashed #a7b79b;transform-origin:top;
+}
+.page-classes .catalogue-card:nth-child(3n+2) .class-top {background:#efe2cc;color:#725634;}
+.page-classes .catalogue-card:nth-child(3n) .class-top {background:#e4e2ec;color:#534d67;}
+.page-classes .class-grid h2 {font:600 clamp(1.65rem,2.3vw,2.5rem)/1.05 var(--serif);color:#244436;}
+.page-classes .class-grid h2,.page-classes .class-grid p,.page-classes .class-grid small {overflow-wrap:anywhere;}
+.page-classes .class-grid small {margin-bottom:10px;}
+.page-classes .class-foot {margin-top:auto;padding-top:12px;border-top:1px solid #ded6c4;justify-content:space-between;}
+.page-students .address-book {border:1px solid #d3c9b6;background:#fffbf1;border-radius:6px 12px 5px 5px;padding:0 clamp(14px,2.2vw,32px);}
+.page-students .address-book section {display:grid;grid-template-columns:46px minmax(0,1fr);gap:18px;border:0;padding:0;}
+.page-students .address-book section+section {border-top:1px solid #dbd2be;}
+.page-students .address-book h2 {align-self:start;margin:0;text-align:center;padding:14px 3px 20px;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);background:#e9dabe;color:#644c32;font:italic 500 2.2rem/1 var(--serif);transform-origin:top;}
+.page-students .address-book .student-entry {display:grid;grid-template-columns:44px minmax(0,1fr) minmax(110px,.8fr) minmax(90px,.8fr) 18px;align-items:center;gap:14px;border:0;padding:16px 0;min-height:74px;}
+.page-students .address-book li+li {border-top:1px dotted #d6cdb9;}
+.student-entry .student-monogram {grid-column:1;grid-row:1;display:grid;place-items:center;width:40px;height:44px;color:#475e4b;background:#e8ebdf;border:1px solid #c6ccb9;border-radius:50% 50% 5px 5px;font:600 1.05rem var(--serif);}
+.student-entry strong {grid-column:2;font:600 1.35rem/1.15 var(--serif);color:#253f30;}
+.page-students .student-entry span {grid-column:3;}.page-students .address-book .student-entry small {width:auto;grid-column:4;}.page-students .student-entry svg {grid-column:5;grid-row:1;}
+.student-entry :is(strong,span,small){overflow-wrap:anywhere;}
+@media(max-width:760px){
+  .page-students .address-book section{grid-template-columns:27px minmax(0,1fr);gap:8px;}
+  .page-students .address-book h2{font-size:1.45rem;padding:10px 2px 16px;}
+  .page-students .address-book .student-entry{grid-template-columns:34px minmax(0,1fr) 16px;gap:4px 8px;padding:13px 0;}
+  .student-entry .student-monogram{width:32px;height:38px;grid-row:1/4;}
+  .page-students .student-entry strong,.page-students .student-entry span,.page-students .address-book .student-entry small{grid-column:2;}
+  .page-students .student-entry svg{grid-column:3;grid-row:1/4;}
+  .page-classes .catalogue.class-grid{gap:14px;}
+}
+@media(prefers-reduced-motion:no-preference){
+  :is(.page-classes,.page-students) .section-intro h1 {animation:directory-title .45s ease-out;}
+  .class-top,.student-monogram,.page-students .address-book h2 {transition:transform .22s ease-out;}
+  .student-entry:active .student-monogram{transform:perspective(240px) rotateY(-16deg);}
+  .catalogue-card:active .class-top{transform:perspective(600px) rotateX(-6deg);}
+  @keyframes directory-title{from{transform:perspective(800px) rotateX(8deg) translateY(6px);}to{transform:none;}}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .page-classes .catalogue-card:hover .class-top {transform:perspective(650px) rotateX(calc(-5deg + var(--aim-y,0)*5deg)) rotateY(calc(var(--aim-x,0)*4deg));}
+  .page-students section:focus-within>h2,.page-students .address-book section:hover>h2{transform:perspective(240px) rotateX(-12deg);}
+  .student-entry:hover .student-monogram,.student-entry:focus-visible .student-monogram{transform:perspective(240px) rotateY(-15deg) translateZ(3px);}
+}
+
+/* A slipcase cover and thumb index for the enrollment records. */
+.page-students .roster-cover {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.45fr);align-items:center;gap:28px;
+  padding:clamp(24px,4.5vw,74px);border-radius:3px 17px 6px 6px;border-left:7px double #c19e79;
+  background:linear-gradient(115deg,#352e38,#514555 70%,#665461);border-bottom-color:#ccad8b;
+}
+.page-students .roster-cover::before {background:repeating-linear-gradient(90deg,transparent 0 12px,#e2c59c54 13px,transparent 14px 26px);right:-15%;transform:rotate(35deg);}
+.roster-cover h1 i {font-weight:400;color:#edcfaf;}
+.roster-cover .primary {margin-top:16px;}
+.roster-tally {position:relative;isolation:isolate;justify-self:end;width:min(100%,240px);padding:18px 24px;border-top:4px double #bcad93;border-radius:4px 9px 4px 4px;background:#fff5df;color:#473c43;box-shadow:4px 4px #d6c8af,7px 7px #a89884;transform:rotate(2deg);}
+.roster-tally strong {display:block;font:500 clamp(3.4rem,6vw,6rem)/.94 var(--serif);}
+.roster-tally span {font-weight:700;}.roster-tally small{margin-top:8px;border-top:1px dashed #c2b298;padding-top:7px;color:#64544b;}
+.roster-index {display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start;}
+.roster-tabs {display:flex;flex-wrap:wrap;justify-content:center;gap:2px;padding:6px 2px;background:#e5dcce;border-radius:5px;}
+.roster-tabs button {display:grid;place-items:center;width:44px;min-height:44px;border:0;border-radius:3px;background:#fbf5e8;color:#574253;font:600 1.2rem var(--serif);}
+.roster-tabs button:hover,.roster-tabs button:focus-visible {background:#514353;color:#fff6e3;}
+.page-students .roster-index .address-book {padding:0 clamp(12px,2vw,28px);border-left:4px double #c1b09c;background:#fffdf6;}
+.roster-index .address-book h2 {scroll-margin-top:100px;}
+.page-students .roster-index .address-book h2 {color:#5c4658;background:#e9dce4;}
+.roster-index .student-monogram {background:#f0e8dd;color:#6e4f43;border-radius:50%;outline:1px dashed #ccbcaa;outline-offset:2px;}
+.page-students .roster-index .student-entry {padding-block:20px;}
+@media(max-width:740px){
+  .page-students .roster-cover {grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:24px 15px;}
+  .page-students .roster-cover h1 {font-size:clamp(2.6rem,10vw,4.2rem);}
+  .roster-cover h1 i {display:block;}
+  .roster-tally {width:clamp(100px,26vw,155px);padding:12px 9px;}
+  .roster-tally span,.roster-tally small {font-size:.8rem;}
+  .roster-index {grid-template-columns:minmax(0,1fr);gap:10px;}
+  .roster-tabs {justify-content:start;flex-wrap:nowrap;max-width:100%;overflow-x:auto;padding:4px;scrollbar-width:thin;}
+  .roster-tabs button {flex:none;}
+}

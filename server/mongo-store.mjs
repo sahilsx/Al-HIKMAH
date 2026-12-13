@@ -1,32 +1,34 @@
 import {MongoClient} from 'mongodb';
 
 let connection;
-export async function atlasStore() {
+export async function atlasStore(scope='') {
   if (!connection) {
     if (!process.env.MONGODB_URI) throw new Error('MongoDB connection is not configured.');
     const client = new MongoClient(process.env.MONGODB_URI,{maxPoolSize:5,serverSelectionTimeoutMS:8000});
-    connection = client.connect().then(() => mongoStore(client.db(process.env.MONGODB_DB || 'darasgah').collection('academy_records'))).catch(async error => {
+    connection = client.connect().then(() => client.db(process.env.MONGODB_DB || 'darasgah')).catch(async error => {
       connection = undefined;
       await client.close();
       throw error;
     });
   }
-  return connection;
+  const db=await connection;
+  return mongoStore(db.collection(scope?'guest_records':'academy_records'),scope);
 }
 
-export function mongoStore(collection) {
+export function mongoStore(collection,scope='') {
+  const key=(kind,id)=>(scope?scope+'/':'')+kind+'/'+id;
   return {
     list() {
-      return collection.find({}, {projection:{_id:0}}).sort({createdAt:-1,_id:-1}).toArray();
+      return collection.find(scope?{scope}:{}, {projection:{_id:0}}).sort({createdAt:-1,_id:-1}).toArray();
     },
     find(kind,id) {
-      return collection.findOne({_id:kind+'/'+id},{projection:{_id:0}});
+      return collection.findOne({_id:key(kind,id)},{projection:{_id:0}});
     },
     async write(kind,id,data,revision) {
-      const _id = kind+'/'+id;
+      const _id = key(kind,id);
       if (revision===0) {
         try {
-          await collection.insertOne({_id,kind,id,data,revision:1,createdAt:new Date()});
+          await collection.insertOne({_id,...(scope?{scope}:{}),kind,id,data,revision:1,createdAt:new Date()});
           return true;
         } catch(error) {
           if(error.code===11000) return false;
