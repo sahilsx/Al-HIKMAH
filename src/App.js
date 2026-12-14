@@ -2,7 +2,9 @@ import {flushSync} from 'react-dom';
 import React, { useState, useEffect, useRef } from 'react';
 import { BookOpen, LayoutDashboard, Users, CalendarDays, GraduationCap, Library, Megaphone, ClipboardCheck, Wallet, ListChecks, Plus, X, Bookmark, ArrowUpRight } from 'lucide-react';
 import { sections, localDate, scholarDirectory, scholarKey } from './academy';
+import {feeBalance,paymentMethods} from './recordSchema.mjs';
 import { importLegacyRecords, loadAcademy, storeRecord } from './backend';
+import Attendance from './Attendance.jsx';
 import {NoticeSlip} from './NoticeSlip';
 import {useRecordSheet} from './useRecordSheet';
 import {useSectionMotion} from './useSectionMotion';
@@ -64,16 +66,21 @@ function RecordForm({kind,row,db,scholars,close:onClose,save,busy,error,bookStat
   const spec=sections[kind];
   const [nameError,setNameError]=useState('');
   const [availability,setAvailability]=useState(bookStatus || row?.status || 'Available');
+  const [feeStatus,setFeeStatus]=useState(row?.status||'Due');
+  const tracked=kind==='fees' && Boolean(row?.payments?.length);
+  const paying=kind==='fees' && !tracked && row?.status!=='Paid' && feeStatus==='Paid';
   const loan=kind==='books' && availability==='On loan';
   const statusChange=kind==='books' && row && availability!==row.status;
   const quickLoan=kind==='books' && Boolean(bookStatus);
-  const heading=quickLoan?(loan?(statusChange?'Lend book':'Edit loan'):(statusChange?'Return book':'Availability')):(row?'Edit ':'Add ')+spec.one;
+  const editing=Boolean(row?.id || row?.sourceClassId);
+  const heading=quickLoan?(loan?(statusChange?'Lend book':'Edit loan'):(statusChange?'Return book':'Availability')):(editing?'Edit ':'Add ')+spec.one;
   const saveLabel=statusChange?(loan?'Save loan':'Confirm return'):'Save '+spec.one;
   const needsScholar=kind==='classes' && !scholars.length;
   async function submit(e) {
     e.preventDefault();
     if(busy || ref.current.dataset.leaving) return;
     const values=Object.fromEntries([...new FormData(e.currentTarget)].map(([k,v])=>[k,v.trim()]));
+    if(paying)values.paymentId=recordId;
     if(quickLoan){
       for(const key of ['title','author','subject']) values[key]=row[key];
     }
@@ -92,7 +99,7 @@ function RecordForm({kind,row,db,scholars,close:onClose,save,busy,error,bookStat
     if(await save({...row,...values,id:recordId})) close();
   }
   const Icon=nav.find(([id])=>id===kind)[2];
-  return <dialog className="record-dialog" data-register={kind} data-mode={row?'edit':'add'} aria-labelledby="record-dialog-title" ref={ref} onClick={backdrop} onCancel={e=>{e.preventDefault();close();}}>
+  return <dialog className="record-dialog" data-register={kind} data-mode={editing?'edit':'add'} aria-labelledby="record-dialog-title" ref={ref} onClick={backdrop} onCancel={e=>{e.preventDefault();close();}}>
   <form className="record-form" onSubmit={submit} onChange={()=>{markChanged();setNameError('');}}>
     <div className="record-heading" {...handle}><div><p>{pageNames[kind]}</p><h2 id="record-dialog-title">{heading}</h2></div>
       <span className="record-stamp" aria-hidden="true"><svg className="record-rosette" viewBox="-100 -100 200 200" fill="none" stroke="currentColor" strokeWidth=".65">
@@ -103,6 +110,39 @@ function RecordForm({kind,row,db,scholars,close:onClose,save,busy,error,bookStat
     <div className="record-fields">
     {quickLoan&&<div className="record-wide loan-title"><strong>{row.title}</strong><span>{row.author}</span></div>}
     {spec.fields.map(([key,label,type])=>{
+      if(kind==='fees' && key==='studentId'){
+        const classes=new Map(db.classes.map(course=>[course.id,course.title]));
+        return <label className="record-wide" key={key}><span>{label}</span>
+          {tracked?<><input type="hidden" name={key} value={row.studentId}/><strong>{db.students.find(s=>s.id===row.studentId)?.name}</strong></>:
+            <select name={key} required defaultValue={row?.studentId||''}>
+              <option value="" disabled>Select a student</option>
+              {[...db.students].sort((a,b)=>a.name.localeCompare(b.name)).map(s=><option key={s.id} value={s.id}>{s.name} · {classes.get(s.classId)}{s.guardian?' · '+s.guardian:''}</option>)}
+            </select>}
+        </label>;
+      }
+      if(kind==='fees' && key==='date')return <React.Fragment key={key}>
+        <label className="record-wide"><span>Billing month</span>
+          <input type="month" name="billingMonth" required pattern="[0-9]{4}-(0[1-9]|1[0-2])" placeholder="YYYY-MM"
+            defaultValue={row?.billingMonth||(row?.date||localDate()).slice(0,7)}/>
+        </label>
+        <label className="record-half"><span>Due date</span><input name="date" type="date" required defaultValue={row?.date||localDate()}/></label>
+      </React.Fragment>;
+      if(kind==='fees' && key==='status'){
+        if(tracked)return <div key={key} className="record-wide record-hint">
+          <input type="hidden" name="status" value={row.status}/>
+          ₹{(feeBalance(row).paid/100).toLocaleString('en-IN')} received. The ledger calculates the balance from payment history.
+        </div>;
+        return <React.Fragment key={key}>
+          <label className="record-half"><span>Status</span><select name="status" value={feeStatus} onChange={e=>setFeeStatus(e.target.value)}>
+            <option>Due</option><option>Paid</option>
+          </select></label>
+          {paying&&<>
+            <label className="record-half"><span>Paid on</span><input name="paymentDate" type="date" required defaultValue={localDate()} max={localDate()}/></label>
+            <label className="record-half"><span>Method</span><select name="method" required defaultValue=""><option value="" disabled>Choose method</option>{paymentMethods.map(m=><option key={m}>{m}</option>)}</select></label>
+            <label className="record-wide"><span>Reference <small>Optional</small></span><input name="reference" maxLength={100}/></label>
+          </>}
+        </React.Fragment>;
+      }
       if(quickLoan && !['status','borrower'].includes(key)) return null;
       if(kind==='books' && key==='status') return <fieldset key={key} className="record-wide loan-field">
         <legend>{label}</legend>
@@ -125,22 +165,14 @@ function RecordForm({kind,row,db,scholars,close:onClose,save,busy,error,bookStat
       }
       const options=type==='class'?db.classes.map(r=>[r.id,r.title]):type==='student'?db.students.map(r=>[r.id,r.name]):Array.isArray(type)?type.map(x=>[x,x]):null;
       const attrs={name:key,required:type!=='optional',defaultValue:row?.[key]??(type==='date'?localDate():undefined)};
+      if(key==='guardianPhone'||key==='enrolledOn') return <label className="record-wide" key={key}>
+        <span>{label}<small>Optional</small></span>
+        {key==='guardianPhone'?<input {...attrs} type="tel" maxLength={30}/>:<input {...attrs} type="date"/>}
+      </label>;
       return <label className={['day','time','amount','date','status','type'].includes(key)?'record-half':'record-wide'} key={key}><span>{label}{type==='optional'&&<small>Optional</small>}</span>{options?<select {...attrs}>{options.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>:type==='textarea'?<textarea {...attrs}/>:<input {...attrs} pattern={!type?'.*\\S.*':undefined} type={type==='amount'?'number':['time','date'].includes(type)?type:'text'} min={type==='amount'?'0.01':undefined} step={type==='amount'?'0.01':undefined}/>}</label>;
     })}
     </div>{(nameError||error)&&<p className="record-error" role="alert">{nameError||error}</p>}<div className="actions record-actions"><button type="button" disabled={busy} onClick={close}>Cancel</button><button disabled={busy||needsScholar} className="primary">{busy?'Saving…':saveLabel}</button></div>
   </form></dialog>;
-}
-function Attendance({db,change,busy}) {
- const [date,setDate]=useState(localDate),[group,setGroup]=useState('');
- const rows=db.students.filter(s=>!group||s.classId===group);
- const marked=rows.filter(student=>db.attendance[date]?.[student.id]?.status).length;
- const sheetDate=new Date(date+'T12:00:00');
- return <section className="panel roll-sheet"><div className="roll-banner">
-   <time key={date} className="roll-calendar" dateTime={date}><span>{sheetDate.toLocaleDateString('en-GB',{month:'short'})}</span><b>{sheetDate.getDate()}</b></time>
-   <div><h2>{sheetDate.toLocaleDateString('en-GB',{weekday:'long'})}</h2><small aria-live="polite">{marked} of {rows.length} marked</small></div>
-   <progress value={marked} max={rows.length||1} aria-label="Register completion"/>
- </div><div className="filters"><label>Register date<input type="date" value={date} required onChange={e=>e.target.value&&setDate(e.target.value)}/></label><label>Class<select value={group} onChange={e=>setGroup(e.target.value)}><option value="">All classes</option>{db.classes.map(c=><option value={c.id} key={c.id}>{c.title}</option>)}</select></label></div>
- {rows.length?rows.map(s=><div key={s.id} className="lesson" data-mark={db.attendance[date]?.[s.id]?.status||undefined}><strong>{s.name}</strong><select aria-label={'Attendance for '+s.name} disabled={busy} value={db.attendance[date]?.[s.id]?.status||''} onChange={e=>change('attendance',{date,studentId:s.id,status:e.target.value},db.attendance[date]?.[s.id]?.revision||0)}>{['','Present','Absent','Excused'].map(v=><option key={v} value={v}>{v||'Unmarked'}</option>)}</select></div>):<p className="empty">Enroll a student in this class to start its attendance register.</p>}</section>;
 }
 export default function App({authorization,initialData=null,leave}){
  const [db,setDb]=useState(initialData),[page,setPage]=useState(currentPage),[modal,setModal]=useState(null),[error,setError]=useState('');
@@ -213,7 +245,7 @@ export default function App({authorization,initialData=null,leave}){
  </Masthead>}</div>
  {page==='overview'?<>
  <div className="columns"><WeekInstrument db={db} onEdit={edit}/><section className="notice-pocket"><div className="pocket-head"><h2><Bookmark size={20}/> Noticeboard</h2><a href="#notices">View all <ArrowUpRight size={15}/></a></div>{!db.notices.length&&<p className="empty">No notices yet.</p>}{db.notices.slice(0,3).map(n=><NoticeSlip key={n.id} row={n} compact onEdit={edit}/>)}</section></div></>:<>
- {page==='attendance'?<Attendance db={db} change={change} busy={busy}/>:page==='scholars'?<Faculty db={db} scholars={scholars} onEdit={edit}/>:<React.Suspense fallback={<p role="status">Loading register…</p>}><Ledger key={page} db={db} page={page} onEdit={edit}/></React.Suspense>}</>}
+ {page==='attendance'?<Attendance db={db} change={change} busy={busy} error={error}/>:page==='scholars'?<Faculty db={db} scholars={scholars} onEdit={edit}/>:<React.Suspense fallback={<p role="status">Loading register…</p>}><Ledger key={page} db={db} page={page} onEdit={edit} change={change} busy={busy} error={error}/></React.Suspense>}</>}
  </div><Colophon/></main>{modal&&<RecordForm {...modal} db={db} scholars={scholars} busy={busy} error={error} close={()=>setModal(null)}
    save={record=>change(modal.kind,record,modal.row?.revision||0)}/> }</div>;
 }

@@ -13,9 +13,12 @@ async function importRecords() {
     for(const {id,revision,...data} of snapshot[kind].slice().reverse()) rows.push({kind,id,revision,data});
   }
   for(const [date,students] of Object.entries(snapshot.attendance)){
-    for(const [studentId,{revision,status}] of Object.entries(students)){
-      rows.push({kind:'attendance',id:date+'_'+studentId,revision,data:{date,studentId,status}});
+    for(const [studentId,{revision,status,classId}] of Object.entries(students)){
+      rows.push({kind:'attendance',id:date+'_'+studentId,revision,data:{date,studentId,status,...(classId?{classId}:{})}});
     }
+  }
+  for(const [id,{revision,...data}] of Object.entries(snapshot.lessonTopics||{})){
+    rows.push({kind:'lessonTopics',id,revision,data});
   }
   if(rows.some(r=>typeof r.id!=='string'||!Number.isSafeInteger(r.revision)||r.revision<1)) throw new Error('Invalid record identifier or revision.');
   const client=new MongoClient(process.env.MONGODB_URI);

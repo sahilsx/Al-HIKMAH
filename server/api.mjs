@@ -1,4 +1,4 @@
-import { sections, scholarKey } from '../src/recordSchema.mjs';
+import { sections, scholarKey, feeBalance, toPaise, paymentMethods } from '../src/recordSchema.mjs';
 
 const kinds = Object.keys(sections);
 const idPattern = /^[\w-]{1,100}$/;
@@ -17,6 +17,7 @@ function validDate(value) {
 async function requireRecord(db, kind, id) {
   const row = await db.find(kind,id);
   if (!row) throw new InputError('The linked ' + sections[kind].one + ' must be saved first.');
+  return row;
 }
 
 async function borrowerName(db,ref) {
@@ -37,9 +38,14 @@ async function cleanRecord(db, kind, input) {
     if (Array.isArray(type) && !type.includes(value)) throw new InputError('Invalid ' + label + '.');
     if (type === 'time' && !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) throw new InputError('Invalid time.');
     if (type === 'date' && !validDate(value)) throw new InputError('Invalid date.');
-    if (type === 'amount' && (!/^\d+(\.\d{1,2})?$/.test(value) || Number(value)<=0 || !Number.isSafeInteger(Math.round(Number(value)*100)))) throw new InputError('Enter a positive fee with up to two decimal places.');
+    if (type === 'amount' && !(toPaise(value)>0)) throw new InputError('Enter a positive fee with up to two decimal places.');
     if (type === 'student' || type === 'class') await requireRecord(db, type==='student'?'students':'classes',value);
     record[key]=value;
+  }
+  if (kind==='students') {
+    if(record.enrolledOn && !validDate(record.enrolledOn)) throw new InputError('Check the enrollment date.');
+    if(record.guardianPhone && (!/^\+?[\d ().-]{7,30}$/.test(record.guardianPhone) ||
+      !/^\d{7,15}$/.test(record.guardianPhone.replace(/\D/g,'')))) throw new InputError('Enter a phone number with 7 to 15 digits.');
   }
   if (kind==='books') {
     if (record.status==='Available') record.borrower='';
@@ -63,11 +69,14 @@ async function cleanRecord(db, kind, input) {
 async function snapshot(db) {
   const result=Object.fromEntries(kinds.map(kind=>[kind,[]]));
   result.attendance={};
+  result.lessonTopics={};
   const results=await db.list();
   for (const row of results) {
     const data=row.data;
     if (row.kind==='attendance') {
-      (result.attendance[data.date] ??= {})[data.studentId]={status:data.status,revision:row.revision};
+      (result.attendance[data.date] ??= {})[data.studentId]={status:data.status,classId:data.classId,revision:row.revision};
+    } else if(row.kind==='lessonTopics'){
+      result.lessonTopics[row.id]={...data,revision:row.revision};
     } else result[row.kind].push({...data,id:row.id,revision:row.revision});
   }
   // Older classes have only a teacher string. Resolve it against the original
@@ -122,6 +131,84 @@ async function linkScholar(db,input,data) {
   }
 }
 
+// Only fill blank marks. A concurrent manual correction must always win.
+async function fillPresent(db,{date,students}) {
+  if(typeof date!=='string'||!validDate(date)||!Array.isArray(students)||!students.length ||
+      students.some(s=>!s || typeof s.id!=='string' || !idPattern.test(s.id) ||
+        !Number.isSafeInteger(s.revision) || s.revision<0) ||
+      new Set(students.map(s=>s.id)).size!==students.length) throw new InputError('Invalid class register.');
+  const roster=new Map((await db.list(['students'])).map(s=>[s.id,s.data.classId]));
+  if(students.some(s=>!roster.has(s.id)||roster.get(s.id)!==s.classId))
+    throw new InputError('The class list changed. Review the updated register.',409);
+  let skipped=0;
+  for(let i=0;i<students.length;i+=8){
+    await Promise.all(students.slice(i,i+8).map(async ({id:studentId,revision,classId})=>{
+      const id=date+'_'+studentId;
+      if(revision){
+        const entry=await db.find('attendance',id);
+        if(!entry || entry.revision!==revision || entry.data.status){skipped++;return;}
+      }
+      if(!await db.write('attendance',id,{date,studentId,status:'Present',classId},revision)) skipped++;
+    }));
+  }
+  if(skipped) throw new InputError('Some marks changed in another session. Review the refreshed register.',409);
+  return respond({marked:students.length});
+}
+
+function paymentEntry({paymentId,amount,date,method,reference=''}){
+  if(typeof paymentId!=='string'||!idPattern.test(paymentId)||typeof amount!=='string'||amount.length>30||
+    !(toPaise(amount)>0)||typeof date!=='string'||!validDate(date)||!paymentMethods.includes(method)||
+    typeof reference!=='string'||reference.length>100)throw new InputError('Check the payment amount, date, method and reference.');
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  if(date>today)throw new InputError('Payment dates cannot be in the future.');
+  return {id:paymentId,amount,date,method,reference:reference.trim()};
+}
+
+async function editFee(db,input,data,revision){
+  const previous=revision?(await db.find('fees',input.id))?.data:null;
+  const month=input.billingMonth??previous?.billingMonth??data.date.slice(0,7);
+  if(typeof month!=='string'||!validDate(month+'-01')||month.startsWith('0000-'))throw new InputError('Check the billing month.');
+  data.billingMonth=month;
+  if(previous?.payments?.length){
+    if(previous.studentId!==data.studentId)throw new InputError('A fee with payment history cannot be transferred to another student.');
+    data.payments=previous.payments;
+    const {due}=feeBalance(data);
+    if(due<0)throw new InputError('The fee cannot be less than the payments received.');
+    data.status=due?'Due':'Paid';
+  }else if(data.status==='Paid' && previous?.status!=='Paid' && input.paymentId){
+    data.payments=[paymentEntry({...input,amount:data.amount,date:input.paymentDate})];
+  }
+}
+
+// Each payment and the resulting fee status share one conditional database write.
+async function changePayment(db,kind,input,revision){
+  const {id,paymentId}=input;
+  if(!revision||typeof id!=='string'||!idPattern.test(id))throw new InputError('Invalid fee.');
+  const current=await requireRecord(db,'fees',id);
+  const fee=current.data;
+  const payments=fee.payments||[];
+  const existing=payments.find(p=>p.id===paymentId);
+  const conflict=()=>new InputError('This fee changed. Review the latest balance and try again.',409);
+  if(kind==='recordPayment'){
+    const entry=paymentEntry(input);
+    if(existing){
+      if(!existing.voidReason && Object.keys(entry).every(key=>existing[key]===entry[key]))return respond({revision:current.revision});
+      throw conflict();
+    }
+    if(current.revision!==revision)throw conflict();
+    if(toPaise(entry.amount)>feeBalance(fee).due)throw new InputError('Payment exceeds the outstanding balance.');
+    fee.payments=[...payments,entry];
+  }else{
+    if(current.revision!==revision||!existing||existing.voidReason)throw conflict();
+    if(typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>160)throw new InputError('Enter a reason for voiding this payment.');
+    existing.voidReason=input.reason.trim();
+    existing.voidedAt=new Date().toISOString();
+  }
+  fee.status=feeBalance(fee).due?'Due':'Paid';
+  if(!await db.write('fees',id,fee,revision))throw conflict();
+  return respond({revision:revision+1});
+}
+
 export async function academyApi(request, db) {
   try {
     if (new URL(request.url).pathname !== '/api/academy') return respond({error:'Unknown endpoint.'},404);
@@ -134,16 +221,27 @@ export async function academyApi(request, db) {
     try { body=await request.json(); } catch { throw new InputError('Invalid JSON.'); }
     const {kind,record,revision=0}=body??{};
     if (!record || typeof record!=='object' || !Number.isSafeInteger(revision) || revision<0) throw new InputError('Invalid record.');
+    if(kind==='fillPresent') return await fillPresent(db,record);
+    if(kind==='recordPayment'||kind==='voidPayment')return await changePayment(db,kind,record,revision);
     let data, id;
     if (kind==='attendance') {
       const {date,studentId,status}=record;
-      if (typeof date!=='string'||typeof studentId!=='string'||!validDate(date)||!idPattern.test(studentId)||!['','Present','Absent','Excused'].includes(status)) throw new InputError('Invalid attendance entry.');
-      await requireRecord(db,'students',studentId);
-      data={date,studentId,status};
+      if (typeof date!=='string'||typeof studentId!=='string'||!validDate(date)||!idPattern.test(studentId)||!['','Present','Absent','Late','Excused'].includes(status)) throw new InputError('Invalid attendance entry.');
+      const student=await requireRecord(db,'students',studentId);
       id=date+'_'+studentId;
+      const existing=revision ? await db.find('attendance',id) : null;
+      data={date,studentId,status,classId:(existing?.data.status && existing.data.classId) || student.data.classId};
+    } else if(kind==='lessonTopics'){
+      const {date,classId,topic}=record;
+      if(typeof date!=='string'||!validDate(date)||typeof classId!=='string'||!idPattern.test(classId)
+        ||typeof topic!=='string'||topic.trim().length>240) throw new InputError('Check the class, date and lesson topic.');
+      await requireRecord(db,'classes',classId);
+      data={date,classId,topic:topic.trim()};
+      id=date+'_'+classId;
     } else {
       if (!kinds.includes(kind)||typeof record.id!=='string'||!idPattern.test(record.id)) throw new InputError('Invalid record type or identifier.');
       data=await cleanRecord(db,kind,record);
+      if(kind==='fees') await editFee(db,record,data,revision);
       if(kind==='scholars') await linkScholar(db,record,data);
       id=record.id;
     }

@@ -1,0 +1,147 @@
+.roll-period {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;
+  background:#e4e9e8;padding:6px;border-bottom:1px solid #cbd3d0;
+}
+.roll-period button {
+  min-height:41px;background:transparent;color:#40585a;border:0;border-radius:6px;
+  padding:6px 3px;font-weight:600;
+}
+.roll-period button[aria-pressed=true] {background:#294951;color:#fff8e7;box-shadow:0 2px 4px #162f2520;}
+.roll-sheet .attendance-filters {align-items:end;gap:12px;flex-wrap:wrap;}
+.attendance-filters label {min-width:0;}
+.attendance-filters :is(input,select) {width:100%;height:42px;}
+.attendance-filters label:has(select) {flex:1;min-width:150px;}
+.range-dates {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.roll-sheet .roll-search {position:relative;flex:1;min-width:175px;}
+.roll-search .search-box {position:relative;display:grid;min-width:0;}
+.roll-search svg {position:absolute;left:10px;top:calc(50% - 8px);color:#617571;pointer-events:none;}
+.roll-sheet .attendance-filters .roll-search input {padding-left:32px;}
+.roll-sheet .empty,.topic-tip {padding:12px clamp(14px,3vw,36px);margin:0;}
+.topic-tip {font-size:.86rem;line-height:1.35;color:#546563;background:#f7f6ef;border-block:1px solid #d9ddd4;}
+.lesson-topic {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px clamp(14px,3vw,36px);border-bottom:1px solid #d5d8cd;}
+.lesson-topic label {display:flex;align-items:center;gap:6px;font-weight:600;color:#354e50;}
+.lesson-topic input {flex:1;}
+.lesson-topic button {min-height:40px;background:#254940;color:white;border:0;border-radius:6px;}
+.roll-sheet [data-status="Present"] {color:#245538;--tint:#e2eddc;}
+.roll-sheet [data-status="Absent"] {color:#873d2c;--tint:#f9e6dd;}
+.roll-sheet [data-status="Excused"] {color:#70522b;--tint:#f6ebd1;}
+@media(max-width:760px){
+  .roll-period {gap:2px;padding:4px;grid-template-columns:.7fr 1.1fr 1.1fr 1.25fr;}
+  .roll-period button {min-height:38px;font-size:clamp(.76rem,3.5vw,.91rem);padding:4px 1px;line-height:1.15;}
+  .page-attendance .roll-sheet .filters.attendance-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .roll-sheet .attendance-filters label {min-width:0;}
+  .range-dates,.attendance-filters:has(>label input[type=date]) .roll-search {grid-column:1/-1;}
+  .roll-sheet .attendance-filters :is(input,select) {height:39px;font-size:16px;padding-inline:4px;}
+  .roll-sheet .attendance-filters .roll-search input {padding-left:26px;}
+  .roll-search svg {left:7px;}
+  .range-dates {gap:7px;}
+  .lesson-topic {padding:9px;gap:6px;}
+  .lesson-topic label {width:100%;font-size:.84rem;}
+  .lesson-topic input {width:100%;font-size:16px;}
+  .lesson-topic button {font-size:.86rem;}
+  .topic-tip {padding:9px 11px;font-size:.8rem;}
+}
+
+.page-attendance .roll-sheet {--rule-line:#d7ddd5;}
+.page-attendance .content .intro-attendance {min-height:0;padding-block:25px;margin-bottom:20px;}
+.page-attendance .content .intro-attendance h1 {font-size:clamp(2.2rem,4vw,4.2rem);}
+.page-attendance .content .intro-attendance .register-insignia {top:calc(50% - 31px);}
+.roll-sheet [data-status="Late"] {color:#305985;--tint:#deebf6;}
+.page-attendance .lesson[data-mark="Late"] {border-left-color:#5685af;}
+.daily-counts {display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:12px clamp(14px,3vw,36px) 0;}
+.daily-counts button {background:var(--tint,#f1f0e9);border:1px solid transparent;font-size:.9rem;min-height:41px;padding:4px;}
+.daily-counts button[aria-pressed=true] {border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor;}
+.daily-counts b {margin-right:6px;font-variant-numeric:tabular-nums;}
+.register-caption,.roll-guidance,.register-pages,.roll-key,.fill-roll,.mark-buttons {display:flex;align-items:center;gap:10px;}
+.register-caption,.roll-guidance {padding:13px clamp(14px,3vw,36px);justify-content:space-between;flex-wrap:wrap;}
+.register-caption {background:#edf0e7;border-bottom:1px solid var(--rule-line);}
+.register-caption h2 {margin:0 0 3px;font:600 clamp(1.35rem,2vw,2rem)/1.1 var(--serif);color:#233e36;letter-spacing:-.03em;}
+.register-caption>div {overflow-wrap:anywhere;}
+.fill-roll {min-height:40px;border:0;background:#244a41;color:#fff9e8;font-weight:600;justify-content:center;border-radius:7px;}
+.roll-guidance {font-size:.85rem;color:#4e625c;padding-block:9px;}
+.roll-key {font-weight:600;gap:14px;}
+.roll-key span {display:flex;align-items:center;gap:4px;}
+.roll-key b {background:var(--tint);display:grid;place-items:center;width:22px;height:22px;border-radius:5px;}
+.register-pages {justify-content:center;padding:5px 0;font-size:.89rem;}
+.register-pages button {display:grid;place-items:center;}
+.roll-grid {
+  position:relative;overflow:auto;max-height:65dvh;isolation:isolate;
+  border-block:1px solid #bccbc4;scrollbar-color:#91a69c #ecede7;
+  --name-width:clamp(158px,13vw,200px);--rate-width:56px;--cell:clamp(26px,2.05vw,36px);
+  scroll-padding:54px var(--rate-width) 38px var(--name-width);
+}
+.roll-grid table {border-spacing:0;border-collapse:separate;font-variant-numeric:tabular-nums;color:#28423e;}
+.roll-grid tr :is(td,th) {
+  border:0;border-right:1px solid var(--rule-line);border-bottom:1px solid var(--rule-line);
+  text-align:center;padding:0;min-width:var(--cell);font-size:.86rem;
+}
+.roll-grid tr {background:#fffef9;}
+.roll-grid tr:nth-child(even) {background:#f8f8f2;}
+.roll-grid tbody tr:hover {background:#f3f2e7;}
+.roll-grid tr .roll-name,.roll-grid tr .roll-rate {background:inherit;position:sticky;z-index:1;}
+.roll-grid tr .roll-name {left:0;text-align:left;width:var(--name-width);min-width:var(--name-width);max-width:var(--name-width);box-shadow:1px 0 #bfc9c2;}
+.roll-grid tr .roll-rate {right:0;font-weight:700;min-width:var(--rate-width);width:var(--rate-width);box-shadow:-1px 0 #bfc9c2;}
+.roll-grid table thead th {position:sticky;top:0;z-index:2;background:#e4ebe6;color:#344f45;}
+.roll-grid table tfoot :is(td,th) {position:sticky;bottom:0;z-index:2;background:#e4ebe6;font-weight:700;height:36px;}
+.roll-grid table :is(thead,tfoot) :is(.roll-name,.roll-rate) {z-index:3;}
+.roll-grid table :is(thead,tfoot) .roll-name {padding-left:12px;}
+.roll-grid button {display:block;width:100%;height:100%;min-height:45px;padding:0;border:none;color:inherit;background:transparent;border-radius:0;}
+.roll-grid button:focus-visible {outline-offset:-2px;}
+.roll-grid thead button {font-size:.96rem;font-weight:700;}
+.roll-grid thead small {font:500 .66rem/1.4 var(--mono);color:inherit;text-transform:uppercase;}
+.roll-grid tr [data-scheduled=true] {background:#eaf0e885;}
+.roll-grid tr [data-today=true] {background:#e0eae0;}
+.roll-grid table thead [data-today=true] {background:#25473e;color:#fff1cd;}
+.roll-grid .roll-name button {display:flex;text-align:left;align-items:center;gap:10px;padding:7px 10px;overflow-wrap:anywhere;font-weight:600;white-space:normal;line-height:1.2;}
+.roll-grid .roll-name button span:first-child {color:#77857b;font:500 .72rem var(--mono);}
+.roll-grid .roll-name small {font-size:.75rem;margin-top:2px;line-height:1.15;}
+.roll-grid td button {font-size:1.15rem;font-weight:600;color:#71847e;}
+.roll-grid td button[data-status] {border:4px solid transparent;background:var(--tint);background-clip:padding-box;border-radius:11px;font-weight:700;font-size:.88rem;}
+.roll-grid button:hover:not(:disabled) {box-shadow:inset 0 0 0 2px #6b8b78;}
+.roll-line>div:first-child {min-width:0;overflow-wrap:anywhere;}
+.roll-line .mark-buttons {margin-left:auto;gap:5px;}
+.mark-buttons button {min-width:42px;height:39px;padding:0 7px;font-weight:600;}
+.mark-buttons button[aria-pressed=true] {background:var(--tint);border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor;}
+.roll-line .mark-buttons [aria-pressed=false] {color:#70796e;border-color:#ced4cb;}
+.roll-dialog .mark-buttons {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;}
+.roll-dialog .record-heading h2 {overflow-wrap:anywhere;}
+.roll-dialog .record-wide {overflow-wrap:anywhere;}
+.history-log {list-style:none;padding:0;margin:0;}
+.history-log li {display:grid;grid-template-columns:1fr auto;gap:3px;padding:10px 0;border-top:1px solid var(--rule-line);}
+.history-log strong,.history-log small {grid-column:1/-1;}
+.history-log time {font-size:.86rem;}
+.history-log span {padding:2px 9px;background:var(--tint);border-radius:12px;font:600 .82rem var(--sans);}
+@media(min-width:761px){
+  .page-attendance main .content {padding-top:28px;}
+  .page-attendance .content .intro-attendance {padding-block:16px;}
+  .page-attendance .content .intro-attendance h1 {font-size:clamp(2rem,3vw,3rem);}
+  .page-attendance .roll-sheet .attendance-filters {padding-block:10px;}
+  .roll-grid table thead small {font-size:.62rem;}
+  .roll-grid td button[data-status] {border-inline-width:2px;}
+}
+@media(max-width:760px){
+  .page-attendance .content .intro-attendance {padding-block:13px;}
+  .register-caption,.roll-guidance {padding:10px;gap:7px;}
+  .register-caption h2 {font-size:1.13rem;}
+  .register-caption small,.roll-guidance {font-size:.79rem;line-height:1.3;}
+  .fill-roll {font-size:.85rem;min-height:37px;padding:6px 9px;gap:6px;}
+  .register-caption .fill-roll,.roll-banner .fill-roll {flex-grow:1;}
+  .roll-key {width:100%;gap:4px;justify-content:space-between;font-size:.75rem;}
+  .roll-key span {gap:2px;}
+  .roll-key b {width:17px;height:21px;}
+  .roll-grid {--name-width:clamp(104px,32vw,155px);--rate-width:43px;--cell:35px;max-height:58dvh;}
+  .roll-grid tr :is(td,th) {font-size:.79rem;}
+  .roll-grid tr :is(td,th)[data-status],.roll-grid tfoot tr td:nth-last-child(-n+5):not(.roll-rate) {min-width:23px;}
+  .roll-banner .fill-roll[data-complete=true] {display:none;}
+  .daily-counts {padding:8px 9px 0;gap:4px;grid-template-columns:repeat(3,1fr);}
+  .daily-counts button {font-size:.79rem;min-height:34px;padding:2px;}
+  .daily-counts b {margin-right:4px;}
+  .roll-grid .roll-name button {padding:7px 6px;gap:4px;font-size:.83rem;}
+  .roll-grid .roll-name button span:first-child {display:none;}
+  .roll-grid .roll-name small {font-size:.7rem;}
+  .roll-grid table :is(thead,tfoot) .roll-name {padding-left:6px;}
+  .roll-grid td button[data-status] {border-width:3px;}
+  .roll-line small {font-size:.77rem;}
+  .roll-line .mark-buttons {gap:3px;}
+  .roll-line .mark-buttons button {min-width:32px;padding:0 5px;height:36px;font-size:.88rem;}
+}
